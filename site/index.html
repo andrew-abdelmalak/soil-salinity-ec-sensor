@@ -21,6 +21,7 @@
   --plate:#f7f8f6; --ground:#eceeeb; --ink:#15191b; --ink-2:#4a5458; --rule:#c6cdcd; --rule-soft:#dde2e1;
   --opt:#c27800; --opt-text:#8a5400; --opt-wash:rgba(194,120,0,.12);
   --base:#59636a; --limit:#c0331f; --limit-text:#a3271a; --limit-wash:rgba(192,51,31,.13);
+  --sig:#215b70; --sig-soft:rgba(33,91,112,.14); --ok:#236b47;
   --mirror-a:#d9dedf; --mirror-b:#f3f5f5;
   --display:"Big Shoulders","Work Sans",system-ui,sans-serif;
   --body:"Work Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
@@ -33,6 +34,7 @@
   --plate:#11171a; --ground:#0b1013; --ink:#e6ebe9; --ink-2:#a3aeb1; --rule:#33403f; --rule-soft:#232e30;
   --opt:#f0a43a; --opt-text:#f3b25a; --opt-wash:rgba(240,164,58,.14);
   --base:#9aa6ac; --limit:#ff6b56; --limit-text:#ff8a78; --limit-wash:rgba(255,107,86,.16);
+  --sig:#6ab4cc; --sig-soft:rgba(106,180,204,.16); --ok:#5ec28b;
   --mirror-a:#26302f; --mirror-b:#1a2224;
   color-scheme:dark;
 }
@@ -42,6 +44,7 @@
     --plate:#11171a; --ground:#0b1013; --ink:#e6ebe9; --ink-2:#a3aeb1; --rule:#33403f; --rule-soft:#232e30;
     --opt:#f0a43a; --opt-text:#f3b25a; --opt-wash:rgba(240,164,58,.14);
     --base:#9aa6ac; --limit:#ff6b56; --limit-text:#ff8a78; --limit-wash:rgba(255,107,86,.16);
+    --sig:#6ab4cc; --sig-soft:rgba(106,180,204,.16); --ok:#5ec28b;
     --mirror-a:#26302f; --mirror-b:#1a2224;
     color-scheme:dark;
   }
@@ -223,10 +226,52 @@ td.col-opt{font-weight:700}
 .scope li:last-child{border-bottom:0}
 .scope h3.no{color:var(--limit-text)}
 
-.plates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,3vw,40px)}
-.plates figure{border-top:1px solid var(--rule);padding-top:12px}
-.plates img{background:#fff;border:1px solid var(--rule-soft)}
-.plates figcaption b{color:var(--ink);font-weight:700}
+.plates{display:grid;grid-template-columns:1fr;gap:clamp(32px,4.5vw,52px);margin-top:20px}
+.plate-card{border-top:2px solid var(--ink);padding-top:16px}
+.plate-card figcaption b{color:var(--ink);font-weight:700}
+.chart-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px 20px;flex-wrap:wrap;margin-bottom:8px}
+.chart-head h3{margin:0}
+.chart-legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.84rem;color:var(--ink-2)}
+.lg{display:inline-flex;align-items:center;gap:.45em;white-space:nowrap}
+.lg i{display:inline-block;width:20px;height:0;border-top:2.4px solid var(--sig)}
+.lg i.dash-lim{border-top:2px dashed var(--limit)}
+.lg i.dash-ok{border-top:2px dashed var(--ok)}
+.lg i.dash-rule{border-top:1.6px dashed var(--ink-2)}
+.lg i.solid-ink{border-top:2.2px solid var(--ink)}
+.lg i.solid-lim{border-top:2.2px solid var(--limit)}
+.lg .mk{width:9px;height:9px;border:2px solid var(--limit);border-radius:50%;display:inline-block}
+.lg .mk.tri{width:0;height:0;border:0;border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:9px solid var(--ok);border-radius:0}
+.lg .mk.sq{border-radius:1px;border-color:var(--opt)}
+.lg .mk.ok{border-color:var(--ok)}
+.lg .mk.opt{border-color:var(--opt)}
+.chart-status{min-height:1.5em;margin:0 0 8px;font-size:.84rem;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.chart-status strong{color:var(--ink);font-weight:700}
+.chart-box{position:relative;border:1px solid var(--rule-soft);background:var(--plate);border-radius:3px;padding:6px 6px 4px;cursor:crosshair}
+.chart-box:focus-visible{outline:2px solid var(--opt);outline-offset:3px}
+.chart-tip{position:absolute;top:10px;left:10px;z-index:4;pointer-events:none;background:var(--housing-deep);color:var(--on-housing);border:1px solid var(--housing-edge);border-radius:3px;padding:6px 9px;font-size:.78rem;line-height:1.4;font-variant-numeric:tabular-nums;box-shadow:0 4px 12px rgba(0,0,0,.22);max-width:min(280px,calc(100% - 20px));display:none}
+.chart-tip.show{display:block}
+.chart-tip b{color:#fff;font-weight:700}
+:root[data-theme="dark"] .chart-tip b{color:var(--on-housing)}
+.chart .sig{stroke:var(--sig);fill:none;stroke-width:2}
+.chart .sig-thin{stroke:var(--sig);fill:none;stroke-width:1.15}
+.chart .fit-lin{stroke:var(--limit);fill:none;stroke-width:1.8;stroke-dasharray:6 4}
+.chart .fit-quad{stroke:var(--ok);fill:none;stroke-width:1.8;stroke-dasharray:6 4}
+.chart .ref{stroke:var(--ink-2);fill:none;stroke-width:1.1;stroke-dasharray:5 4}
+.chart .ref-lim{stroke:var(--limit);fill:none;stroke-width:1.2;stroke-dasharray:5 4}
+.chart .meas-band{fill:var(--limit-wash);stroke:none}
+.chart .meas-line{stroke:var(--limit);fill:none;stroke-width:.9;opacity:.82}
+.chart .cursor-line{stroke:var(--opt);stroke-width:1.3;stroke-dasharray:3 3;display:none;pointer-events:none}
+.chart .cursor-dot{stroke:var(--plate);stroke-width:1.6;display:none;pointer-events:none}
+.lin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px}
+.lin-panel{min-width:0}
+.plate-card .si{text-transform:none}
+.plate-card .chart .ttl{text-transform:none}
+.data-fallback{margin-top:12px;border:1px solid var(--rule);border-radius:3px;background:var(--ground)}
+.data-fallback summary{cursor:pointer;padding:8px 12px;font:700 .98rem var(--display);letter-spacing:.03em;color:var(--ink);list-style-position:inside}
+.data-fallback summary:hover{color:var(--opt-text)}
+.data-fallback .tablebox{margin:0;border-top:1px solid var(--rule);background:var(--plate);padding:0 12px 10px}
+.data-fallback table{font-size:.86rem}
+.data-fallback th,.data-fallback td{padding:6px 10px 6px 0}
 
 footer.housing{margin-top:clamp(64px,9vw,128px);padding:clamp(32px,5vw,56px) var(--gutter) calc(clamp(28px,4vw,44px) + env(safe-area-inset-bottom,0px))}
 .foot{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:28px 48px}
@@ -249,11 +294,17 @@ footer.housing{margin-top:clamp(64px,9vw,128px);padding:clamp(32px,5vw,56px) var
   .scope{grid-template-columns:1fr}
   .scope>div+div{padding-left:0;border-left:0;border-top:1px solid var(--rule)}
   .plates{grid-template-columns:1fr}
+  .lin-grid{grid-template-columns:1fr}
+  .chart-tip{display:none!important}
   .nav{order:3;width:100%}
   .readouts dd{font-size:1.5rem}
   .readouts dd.big{font-size:2.1rem}
 }
-@media (max-width:600px){ .dial .lab{font-size:21px} .dial .lab.sm,.dial .lab.r{font-size:18px} }
+@media (max-width:600px){
+  .dial .lab{font-size:21px} .dial .lab.sm,.dial .lab.r{font-size:18px}
+  .plate-card .chart text{font-size:14.5px}
+  .plate-card .chart .ttl{font-size:16.5px}
+}
 @media (max-width:440px){
   .controls{grid-template-columns:1fr}
   .lever button{min-width:0}
@@ -548,12 +599,106 @@ footer.housing{margin-top:clamp(64px,9vw,128px);padding:clamp(32px,5vw,56px) var
   <section id="outputs" aria-labelledby="out-h">
     <div class="wrap">
       <h2 id="out-h">Original outputs</h2>
-      <p>Four figures exactly as the MATLAB and Octave scripts saved them in <code>matlab/results/figures/</code>, cropped only to remove plot titles.</p>
+      <p>Four interactive charts rendered directly from the archived MATLAB and Octave CSV data in <code>matlab/results/data/</code> (originally saved as <code>bode_plot.jpg</code>, <code>linearity_error.jpg</code>, <code>dynamic_response_v2.png</code>, and <code>current_comparison.png</code>). Hover, tap, or focus any chart and use the Left and Right arrow keys to inspect exact values.</p>
       <div class="plates">
-        <figure><img src="assets/plates/bode-baseline-10k.webp" width="560" height="420" loading="lazy" decoding="async" alt="Bode magnitude and phase of the baseline sensor at 10 kilohms: flat magnitude near minus 80 decibels from about 10 hertz up past 1 megahertz, with the 1 kilohertz operating point and the 29 kilohertz natural frequency marked."><figcaption><b>Baseline frequency response, 10 kΩ.</b> Flat from about 10 Hz past the natural frequency; 1 kHz sits in the passband. <code>bode_plot.jpg</code></figcaption></figure>
-        <figure><img src="assets/plates/linearity-fits.webp" width="769" height="420" loading="lazy" decoding="async" alt="Four panels: linear and quadratic fits to current against soil resistance on log axes, and their error curves, labeled 76.838 percent and 73.854883 percent full-scale non-linearity."><figcaption><b>Baseline linearity.</b> Linear and quadratic fits against resistance, 76.8% and 73.9% FSO. <code>linearity_error.jpg</code></figcaption></figure>
-        <figure><img src="assets/plates/ac-current-15k.webp" width="871" height="604" loading="lazy" decoding="async" alt="100 milliseconds of 1 kilohertz current at 15 kilohms with the optimized cell, a steady sine of about plus and minus 0.067 milliamps."><figcaption><b>Optimized cell, 15 kΩ, 100 ms.</b> Steady 1 kHz current near 0.067 mA peak. <code>dynamic_response_v2.png</code>, from <code>performance_analysis_v2.m</code></figcaption></figure>
-        <figure><img src="assets/plates/filter-run-current.webp" width="1465" height="800" loading="lazy" decoding="async" alt="The 20 second filter run in current: noisy red measurement over five plateaus and a blue compensated line that lags each step."><figcaption><b>The filter run in current.</b> Measured (red) and compensated (blue) current over 20 s. <code>current_comparison.png</code>, from <code>noise_compensation_main.m</code></figcaption></figure>
+        <figure class="plate-card" id="fig-bode">
+          <div class="chart-head">
+            <h3>Baseline frequency response, 10 <span class="si">kΩ</span></h3>
+            <div class="chart-legend" aria-label="Bode plot legend">
+              <span class="lg"><i></i><span>Response</span></span>
+              <span class="lg"><span class="mk"></span><span>Operating freq (1 kHz)</span></span>
+              <span class="lg"><span class="mk tri"></span><span>Peak / f<sub>n</sub> (29.2 kHz)</span></span>
+              <span class="lg"><span class="mk sq"></span><span>-3 dB points</span></span>
+            </div>
+          </div>
+          <p class="chart-status" id="bode-status" aria-live="polite">Focus or hover the chart to read exact frequency, magnitude, and phase.</p>
+          <div class="chart-box" id="bode-box" tabindex="0" role="img" aria-labelledby="bode-t bode-d">
+            <span id="bode-t" hidden>Bode magnitude and phase of the baseline sensor at 10 kilohms</span>
+            <span id="bode-d" hidden>Two stacked log-frequency plots from 0.1 hertz to 1 megahertz built from all 1,000 rows of bode_plot_data.csv. Magnitude rises from minus 104.05 decibels at 0.1 hertz through the lower minus 3 decibel point at 1.60 hertz to a flat minus 80.00 decibel passband across 1 kilohertz and the 29.2 kilohertz peak up to 1 megahertz. Phase starts at plus 86.40 degrees at 0.1 hertz, drops to plus 0.09 degrees at 1 kilohertz, and stays near zero through 1 megahertz.</span>
+            <svg class="chart" id="bode-chart" viewBox="0 0 680 430" aria-hidden="true"></svg>
+            <div class="chart-tip" id="bode-tip" aria-hidden="true"></div>
+          </div>
+          <figcaption><b>Baseline frequency response, 10 kΩ.</b> Flat from about 10 Hz past the natural frequency; 1 kHz sits in the passband. Plotted from all 1,000 rows of <code>bode_plot_data.csv</code> and <code>frequency_response_summary.csv</code> (replaces <code>bode_plot.jpg</code>).</figcaption>
+          <details class="data-fallback">
+            <summary>Data table (28 sampled rows from 1,000 in bode_plot_data.csv)</summary>
+            <div class="tablebox"><table id="bode-table"><thead><tr><th scope="col">Frequency (Hz)</th><th scope="col" class="n">Magnitude (dB)</th><th scope="col" class="n">Phase (deg)</th><th scope="col">Note</th></tr></thead><tbody></tbody></table></div>
+          </details>
+        </figure>
+
+        <figure class="plate-card" id="fig-lin">
+          <div class="chart-head">
+            <h3>Baseline linearity, linear and quadratic fits</h3>
+            <div class="chart-legend" aria-label="Linearity legend">
+              <span class="lg"><i></i>Actual / error</span>
+              <span class="lg"><i class="dash-lim"></i>Linear fit / max error</span>
+              <span class="lg"><i class="dash-ok"></i>Quadratic fit</span>
+              <span class="lg"><span class="mk ok"></span>Operating point (10 kΩ)</span>
+              <span class="lg"><span class="mk opt"></span>Max deviation (5 Ω)</span>
+            </div>
+          </div>
+          <p class="chart-status" id="lin-status" aria-live="polite">Focus or hover any panel to compare actual current, fits, and errors at the same soil resistance.</p>
+          <div class="chart-box" id="lin-box" tabindex="0" role="img" aria-labelledby="lin-t lin-d">
+            <span id="lin-t" hidden>Baseline measurand linearity: linear and quadratic fits against soil resistance</span>
+            <span id="lin-d" hidden>Four synchronized panels built from all 100 rows of linearity_measurand_data.csv across 5 ohms to 200 kilohms. Output current falls from 60,008 microamps at 5 ohms to 5 microamps at 200 kilohms. A straight-line fit yields R squared 0.087097 and 76.838 percent full-scale non-linearity with maximum error 46,105 microamps at 5 ohms. A quadratic fit yields R squared 0.146829 and 73.855 percent full-scale non-linearity with maximum error 44,315 microamps at 5 ohms.</span>
+            <div class="lin-grid">
+              <div class="lin-panel"><svg class="chart" id="lin-svg-1" viewBox="0 0 520 245" aria-hidden="true"></svg></div>
+              <div class="lin-panel"><svg class="chart" id="lin-svg-2" viewBox="0 0 520 245" aria-hidden="true"></svg></div>
+              <div class="lin-panel"><svg class="chart" id="lin-svg-3" viewBox="0 0 520 245" aria-hidden="true"></svg></div>
+              <div class="lin-panel"><svg class="chart" id="lin-svg-4" viewBox="0 0 520 245" aria-hidden="true"></svg></div>
+            </div>
+            <div class="chart-tip" id="lin-tip" aria-hidden="true"></div>
+          </div>
+          <figcaption><b>Baseline linearity.</b> Linear and quadratic fits against resistance, 76.8% and 73.9% FSO (both error panels shown in µA; the archived MATLAB quadratic error plot multiplied by 10<sup>9</sup> for nA). Fits drop off the log current axes where they turn negative. Plotted from all 100 rows of <code>linearity_measurand_data.csv</code> (replaces <code>linearity_error.jpg</code>).</figcaption>
+          <details class="data-fallback">
+            <summary>Data table (21 sampled rows from 100 in linearity_measurand_data.csv)</summary>
+            <div class="tablebox"><table id="lin-table"><thead><tr><th scope="col">R<sub>soil</sub> (Ω)</th><th scope="col" class="n">Actual (µA)</th><th scope="col" class="n">Linear fit (µA)</th><th scope="col" class="n">Linear err (µA)</th><th scope="col" class="n">Quad fit (µA)</th><th scope="col" class="n">Quad err (µA)</th></tr></thead><tbody></tbody></table></div>
+          </details>
+        </figure>
+
+        <figure class="plate-card" id="fig-dyn100">
+          <div class="chart-head">
+            <h3>Optimized cell, 15 <span class="si">kΩ</span>, 100 <span class="si">ms</span></h3>
+            <div class="chart-legend" aria-label="Dynamic current legend">
+              <span class="lg"><i></i>1 kHz output current (1,277 ODE samples)</span>
+              <span class="lg"><i class="dash-rule"></i>±0.0667 mA steady amplitude</span>
+            </div>
+          </div>
+          <p class="chart-status" id="dyn100-status" aria-live="polite">Focus or hover the chart to read exact ODE sample time and current.</p>
+          <div class="chart-box" id="dyn100-box" tabindex="0" role="img" aria-labelledby="dyn100-t dyn100-d">
+            <span id="dyn100-t" hidden>100 milliseconds of 1 kilohertz output current at 15 kilohms, optimized cell</span>
+            <span id="dyn100-d" hidden>All 1,277 stiff ODE samples from dynamic_response_data_v2.csv over 0 to 100 milliseconds. The 1 kilohertz sinusoidal current holds steady between minus 0.06702 milliamps and plus 0.06702 milliamps across all 100 cycles, ending at 0.00003 milliamps at 100 milliseconds.</span>
+            <svg class="chart" id="dyn100-chart" viewBox="0 0 680 270" aria-hidden="true"></svg>
+            <div class="chart-tip" id="dyn100-tip" aria-hidden="true"></div>
+          </div>
+          <figcaption><b>Optimized cell, 15 kΩ, 100 ms.</b> Steady 1 kHz current near ±0.067 mA peak across 100 cycles. Plotted from all 1,277 rows of <code>dynamic_response_data_v2.csv</code> from <code>performance_analysis_v2.m</code> (replaces <code>dynamic_response_v2.png</code>).</figcaption>
+          <details class="data-fallback">
+            <summary>Data table (27 sampled rows from 1,277 in dynamic_response_data_v2.csv)</summary>
+            <div class="tablebox"><table id="dyn100-table"><thead><tr><th scope="col">Time (ms)</th><th scope="col" class="n">Output current (mA)</th><th scope="col" class="n">Output current (µA)</th></tr></thead><tbody></tbody></table></div>
+          </details>
+        </figure>
+
+        <figure class="plate-card" id="fig-compi">
+          <div class="chart-head">
+            <h3>The filter run in current</h3>
+            <div class="chart-legend" aria-label="Filter current legend">
+              <span class="lg"><i class="solid-ink"></i>True current</span>
+              <span class="lg"><i class="solid-lim"></i>Measured (noisy + drift)</span>
+              <span class="lg"><i></i>Compensated (5 s window)</span>
+            </div>
+          </div>
+          <p class="chart-status" id="compi-status" aria-live="polite">Focus or hover the chart to read true, measured, and compensated current at any time.</p>
+          <div class="chart-box" id="compi-box" tabindex="0" role="img" aria-labelledby="compi-t compi-d">
+            <span id="compi-t" hidden>20 second noise and drift filter run in output current</span>
+            <span id="compi-d" hidden>True, measured noisy, and 5 second moving-average compensated output current over 20 seconds from compensation_signals.csv. True current steps every 4 seconds through 0.0667, 0.0200, 0.0100, 0.0333, and 0.1000 milliamps. Measured current spans 0.00357 to 0.10540 milliamps across the 20,001 samples. Compensated current starts at 0.06805 milliamps, dips to 0.01250 milliamps near 9.5 seconds, and ends at 0.09860 milliamps while lagging each step transition.</span>
+            <svg class="chart" id="compi-chart" viewBox="0 0 680 285" aria-hidden="true"></svg>
+            <div class="chart-tip" id="compi-tip" aria-hidden="true"></div>
+          </div>
+          <figcaption><b>The filter run in current.</b> True, measured (noisy + drift), and 5 s compensated current over 20 s from <code>compensation_signals.csv</code> (<code>noise_compensation_main.m</code>; replaces <code>current_comparison.png</code>). Plotted at every 20th of the 20,001 samples (matching <code>data.js</code>) with the exact per-20-sample min/max band so full-run noise peaks (0.0036 to 0.1054 mA) are preserved.</figcaption>
+          <details class="data-fallback">
+            <summary>Data table (21 rows at 1 s intervals from 20,001 in compensation_signals.csv)</summary>
+            <div class="tablebox"><table id="compi-table"><thead><tr><th scope="col">Time (s)</th><th scope="col" class="n">True (mA)</th><th scope="col" class="n">Measured (mA)</th><th scope="col" class="n">20 ms noise band (mA)</th><th scope="col" class="n">Compensated (mA)</th></tr></thead><tbody></tbody></table></div>
+          </details>
+        </figure>
       </div>
     </div>
   </section>
@@ -575,6 +720,7 @@ footer.housing{margin-top:clamp(64px,9vw,128px);padding:clamp(32px,5vw,56px) var
 </footer>
 
 <script src="assets/data.js"></script>
+<script src="assets/plates-data.js"></script>
 <script>
 (function(){
 "use strict";
@@ -855,6 +1001,442 @@ function pickWin(b){ drawComp(b.dataset.w); }
 $("win").addEventListener("click", function(e){ var b = e.target.closest("button"); if(b) pickWin(b); });
 radioKeys($("win"), pickWin);
 drawComp("long");
+
+/* ---------- interactive archived-output charts ---------- */
+var P = window.EC_PLATES;
+if(!P) throw new Error("assets/plates-data.js did not load");
+
+function nearestIdx(arr, target){
+  var lo = 0, hi = arr.length - 1;
+  while(lo < hi){
+    var mid = (lo + hi) >> 1;
+    if(arr[mid] < target) lo = mid + 1; else hi = mid;
+  }
+  if(lo > 0 && Math.abs(arr[lo - 1] - target) < Math.abs(arr[lo] - target)) return lo - 1;
+  return lo;
+}
+function fmtFreq(f){
+  if(f >= 1e6) return (f/1e6).toFixed(3) + " MHz";
+  if(f >= 1e3) return (f/1e3).toFixed(f >= 1e5 ? 1 : 2) + " kHz";
+  return f.toFixed(f >= 100 ? 1 : (f >= 10 ? 2 : 3)) + " Hz";
+}
+function fmtOhm(r){
+  if(r >= 1e3) return (r/1e3).toFixed(r >= 100e3 ? 1 : 2) + " kΩ";
+  return r.toFixed(r >= 100 ? 1 : 2) + " Ω";
+}
+function fmtUa(u){
+  var a = Math.abs(u);
+  if(a >= 1000) return u.toLocaleString("en-US", {maximumFractionDigits:1}) + " µA";
+  return u.toFixed(a >= 100 ? 1 : 2) + " µA";
+}
+function addRow(tbody, cells){
+  var tr = document.createElement("tr");
+  cells.forEach(function(c, i){
+    var td = document.createElement("td");
+    if(i > 0 && typeof c !== "object") td.className = "n";
+    if(typeof c === "object"){ td.textContent = c.t; if(c.cls) td.className = c.cls; }
+    else td.textContent = c;
+    tr.appendChild(td);
+  });
+  tbody.appendChild(tr);
+}
+function positionTip(box, tip, fracX, yPx){
+  tip.classList.add("show");
+  var bw = box.clientWidth, tw = tip.offsetWidth || 220;
+  var x = fracX * bw;
+  var left = x + 14;
+  if(left + tw > bw - 8) left = Math.max(8, x - tw - 14);
+  tip.style.left = Math.round(left) + "px";
+  tip.style.top = Math.max(8, Math.min((box.clientHeight || 240) - (tip.offsetHeight || 60) - 8, Math.round(yPx))) + "px";
+}
+function bindChartNav(opts){
+  var box = opts.box, tip = opts.tip, status = opts.status, idleText = status.textContent;
+  var activeIdx = opts.defaultIdx || 0, active = false;
+  function show(idx, yPx){
+    idx = Math.max(0, Math.min(opts.len - 1, idx));
+    activeIdx = idx; active = true;
+    var info = opts.render(idx);
+    status.innerHTML = info.statusHtml;
+    tip.innerHTML = info.tipHtml;
+    positionTip(box, tip, info.fracX, yPx == null ? 12 : yPx);
+  }
+  function hide(){
+    active = false;
+    opts.clear();
+    tip.classList.remove("show");
+    status.textContent = idleText;
+  }
+  function fromPointer(e){
+    var idx = opts.idxFromEvent(e);
+    if(idx == null) return;
+    var br = box.getBoundingClientRect();
+    show(idx, e.clientY - br.top - 16);
+  }
+  box.addEventListener("pointermove", fromPointer);
+  box.addEventListener("pointerdown", function(e){ fromPointer(e); box.focus({preventScroll:true}); });
+  box.addEventListener("pointerleave", function(){ if(document.activeElement !== box) hide(); });
+  box.addEventListener("focus", function(){ if(!active) show(activeIdx, 12); });
+  box.addEventListener("blur", hide);
+  box.addEventListener("keydown", function(e){
+    var step = e.shiftKey ? (opts.bigStep || 20) : 1;
+    if(e.key === "ArrowRight" || e.key === "ArrowUp"){ e.preventDefault(); show(activeIdx + step, 12); }
+    else if(e.key === "ArrowLeft" || e.key === "ArrowDown"){ e.preventDefault(); show(activeIdx - step, 12); }
+    else if(e.key === "Home"){ e.preventDefault(); show(0, 12); }
+    else if(e.key === "End"){ e.preventDefault(); show(opts.len - 1, 12); }
+    else if(e.key === "Escape"){ e.preventDefault(); hide(); box.blur(); }
+  });
+}
+
+// 1. Bode plot (baseline, 10 kOhm)
+(function(){
+  var B = P.bode, svg = $("bode-chart");
+  var X0 = 76, X1 = 652, M0 = 26, M1 = 186, P0 = 236, P1 = 382;
+  var lx = function(f){ return X0 + (Math.log10(f) + 1) / 7 * (X1 - X0); };
+  var lyM = function(db){ return M1 - (db - (-105)) / ((-78) - (-105)) * (M1 - M0); };
+  var lyP = function(deg){ return P1 - (deg - (-100)) / 200 * (P1 - P0); };
+
+  // Grid & axes: frequency decades
+  var decs = [[0.1,"0.1"],[1,"1"],[10,"10"],[100,"100"],[1e3,"1k"],[1e4,"10k"],[1e5,"100k"],[1e6,"1M"]];
+  decs.forEach(function(d){
+    var x = lx(d[0]);
+    el("line",{x1:x,x2:x,y1:M0,y2:M1,"class":"grid"}, svg);
+    el("line",{x1:x,x2:x,y1:P0,y2:P1,"class":"grid"}, svg);
+    txt(svg, x, P1 + 20, d[1], {"text-anchor":"middle"});
+  });
+  [-105,-100,-95,-90,-85,-80].forEach(function(v){
+    var y = lyM(v);
+    el("line",{x1:X0,x2:X1,y1:y,y2:y,"class":v === -105 ? "ax" : "grid"}, svg);
+    txt(svg, X0 - 8, y + 4, v, {"text-anchor":"end"});
+  });
+  [-100,-50,0,50,100].forEach(function(v){
+    var y = lyP(v);
+    el("line",{x1:X0,x2:X1,y1:y,y2:y,"class":v === 0 ? "ax" : "grid"}, svg);
+    txt(svg, X0 - 8, y + 4, v + "°", {"text-anchor":"end"});
+  });
+  el("line",{x1:X0,x2:X1,y1:M1,y2:M1,"class":"ax"}, svg);
+  el("line",{x1:X0,x2:X1,y1:P1,y2:P1,"class":"ax"}, svg);
+  txt(svg, X0, M0 - 10, "Magnitude (dB)", {"class":"ttl"});
+  txt(svg, X0, P0 - 10, "Phase (deg)", {"class":"ttl"});
+  txt(svg, X1, P1 + 40, "Frequency (Hz, log)", {"text-anchor":"end"});
+
+  // Reference lines: -3 dB and -90 deg
+  var y3 = lyM(B.markers.db3);
+  el("line",{x1:X0,x2:X1,y1:y3,y2:y3,"class":"ref"}, svg);
+  txt(svg, X1 - 14, y3 + 16, "-3 dB (" + B.markers.db3.toFixed(2) + " dB)", {"text-anchor":"end"});
+  var y90 = lyP(-90);
+  el("line",{x1:X0,x2:X1,y1:y90,y2:y90,"class":"ref"}, svg);
+  txt(svg, X1 - 6, y90 - 5, "-90°", {"text-anchor":"end"});
+
+  // Curves
+  el("path",{d:linePath(B.f.map(function(f,i){ return [lx(f), lyM(B.db[i])]; })),"class":"sig"}, svg);
+  el("path",{d:linePath(B.f.map(function(f,i){ return [lx(f), lyP(B.deg[i])]; })),"class":"sig"}, svg);
+
+  // Key markers
+  var mk = B.markers;
+  [mk.fLow3dB, mk.fHigh3dB].forEach(function(f3){
+    el("rect",{x:lx(f3)-4.5,y:y3-4.5,width:9,height:9,fill:"var(--plate)",stroke:"var(--opt)","stroke-width":2}, svg);
+  });
+  el("circle",{cx:lx(mk.opF),cy:lyM(mk.opDb),r:5.5,fill:"var(--plate)",stroke:"var(--limit)","stroke-width":2}, svg);
+  el("circle",{cx:lx(mk.opF),cy:lyP(mk.opDeg),r:5.5,fill:"var(--plate)",stroke:"var(--limit)","stroke-width":2}, svg);
+  function tri(cx, cy){ return "M"+cx.toFixed(1)+" "+(cy-6.5).toFixed(1)+" L"+(cx+6).toFixed(1)+" "+(cy+4.5).toFixed(1)+" L"+(cx-6).toFixed(1)+" "+(cy+4.5).toFixed(1)+" Z"; }
+  el("path",{d:tri(lx(mk.resF), lyM(mk.resDb)),fill:"var(--plate)",stroke:"var(--ok)","stroke-width":2}, svg);
+  el("path",{d:tri(lx(mk.resF), lyP(mk.resDeg)),fill:"var(--plate)",stroke:"var(--ok)","stroke-width":2}, svg);
+
+  // Cursor overlays
+  var curM = el("line",{x1:X0,x2:X0,y1:M0,y2:M1,"class":"cursor-line"}, svg);
+  var curP = el("line",{x1:X0,x2:X0,y1:P0,y2:P1,"class":"cursor-line"}, svg);
+  var dotM = el("circle",{r:4.5,fill:"var(--opt)","class":"cursor-dot"}, svg);
+  var dotP = el("circle",{r:4.5,fill:"var(--opt)","class":"cursor-dot"}, svg);
+
+  bindChartNav({
+    box: $("bode-box"), tip: $("bode-tip"), status: $("bode-status"),
+    len: B.f.length, defaultIdx: mk.opIdx, bigStep: 25,
+    idxFromEvent: function(e){
+      var r = svg.getBoundingClientRect();
+      var vx = (e.clientX - r.left) / r.width * 680;
+      var frac = Math.max(0, Math.min(1, (vx - X0) / (X1 - X0)));
+      return nearestIdx(B.f, Math.pow(10, -1 + frac * 7));
+    },
+    render: function(i){
+      var x = lx(B.f[i]), ym = lyM(B.db[i]), yp = lyP(B.deg[i]);
+      curM.setAttribute("x1", x); curM.setAttribute("x2", x); curM.style.display = "block";
+      curP.setAttribute("x1", x); curP.setAttribute("x2", x); curP.style.display = "block";
+      dotM.setAttribute("cx", x); dotM.setAttribute("cy", ym); dotM.style.display = "block";
+      dotP.setAttribute("cx", x); dotP.setAttribute("cy", yp); dotP.style.display = "block";
+      var fStr = fmtFreq(B.f[i]), dbStr = B.db[i].toFixed(2) + " dB", phStr = B.deg[i].toFixed(2) + "°";
+      return {
+        fracX: x / 680,
+        statusHtml: "<strong>" + fStr + "</strong> · Magnitude <strong>" + dbStr + "</strong> · Phase <strong>" + phStr + "</strong>",
+        tipHtml: "<b>" + fStr + "</b><br>Magnitude: " + dbStr + "<br>Phase: " + phStr
+      };
+    },
+    clear: function(){ curM.style.display = curP.style.display = dotM.style.display = dotP.style.display = "none"; }
+  });
+
+  // Fallback table (25 log-spaced samples + key markers)
+  var tbody = $("bode-table").querySelector("tbody");
+  var idxs = {};
+  for(var k=0;k<25;k++) idxs[Math.round(k * (B.f.length - 1) / 24)] = "";
+  idxs[nearestIdx(B.f, mk.fLow3dB)] = "Lower -3 dB";
+  idxs[mk.opIdx] = "Operating freq (1 kHz)";
+  idxs[mk.resIdx] = "Peak / resonant freq";
+  idxs[B.f.length - 1] = "Upper -3 dB bound";
+  Object.keys(idxs).map(Number).sort(function(a,b){ return a - b; }).forEach(function(i){
+    addRow(tbody, [fmtFreq(B.f[i]), B.db[i].toFixed(2), B.deg[i].toFixed(2), {t:idxs[i], cls:""}]);
+  });
+})();
+
+// 2. Linearity fits (4 synchronized panels)
+(function(){
+  var L = P.lin, S = L.stats;
+  var svgs = [$("lin-svg-1"), $("lin-svg-2"), $("lin-svg-3"), $("lin-svg-4")];
+  var X0 = 66, X1 = 502, Y0 = 28, Y1 = 198;
+  var lx = function(r){ return X0 + Math.log10(r) / 6 * (X1 - X0); };
+  var lyLog = function(u){ return Y1 - Math.log10(u) / 5 * (Y1 - Y0); };
+  var lyErr = function(u){ return Y1 - (u + 50000) / 100000 * (Y1 - Y0); };
+
+  function drawBase(svg, title, yTitle, isLogY){
+    [[1,"1"],[10,"10"],[100,"100"],[1e3,"1k"],[1e4,"10k"],[1e5,"100k"],[1e6,"1M"]].forEach(function(d){
+      var x = lx(d[0]);
+      el("line",{x1:x,x2:x,y1:Y0,y2:Y1,"class":"grid"}, svg);
+      txt(svg, x, Y1 + 18, d[1], {"text-anchor":"middle"});
+    });
+    if(isLogY){
+      [[1,"1"],[10,"10"],[100,"100"],[1e3,"1k"],[1e4,"10k"],[1e5,"100k"]].forEach(function(d){
+        var y = lyLog(d[0]);
+        el("line",{x1:X0,x2:X1,y1:y,y2:y,"class":d[0] === 1 ? "ax" : "grid"}, svg);
+        txt(svg, X0 - 7, y + 4, d[1], {"text-anchor":"end"});
+      });
+    } else {
+      [[-50000,"-50k"],[-25000,"-25k"],[0,"0"],[25000,"+25k"],[50000,"+50k"]].forEach(function(d){
+        var y = lyErr(d[0]);
+        el("line",{x1:X0,x2:X1,y1:y,y2:y,"class":d[0] === 0 ? "ax" : "grid"}, svg);
+        txt(svg, X0 - 7, y + 4, d[1], {"text-anchor":"end"});
+      });
+    }
+    el("line",{x1:X0,x2:X1,y1:Y1,y2:Y1,"class":"ax"}, svg);
+    txt(svg, X0, Y0 - 11, title, {"class":"ttl"});
+    var yt = el("text",{x:X1,y:Y0 - 11,"text-anchor":"end"}, svg);
+    if(isLogY){
+      yt.appendChild(document.createTextNode("I"));
+      el("tspan",{dy:3,"font-size":"9"}, yt).textContent = "out";
+      el("tspan",{dy:-3}, yt).textContent = " (µA, log)";
+    } else {
+      yt.textContent = yTitle;
+    }
+    var xt = el("text",{x:X1,y:Y1 + 38,"text-anchor":"end"}, svg);
+    xt.appendChild(document.createTextNode("Soil resistance R"));
+    el("tspan",{dy:3,"font-size":"9"}, xt).textContent = "soil";
+    el("tspan",{dy:-3}, xt).textContent = " (Ω, log)";
+  }
+  function positiveSegments(vals){
+    var segs = [], cur = [];
+    for(var i=0;i<vals.length;i++){
+      if(vals[i] > 0){ cur.push([lx(L.r[i]), lyLog(vals[i])]); }
+      else if(cur.length){ segs.push(cur); cur = []; }
+    }
+    if(cur.length) segs.push(cur);
+    return segs;
+  }
+
+  // Panel 1: Linear fit (log-log)
+  drawBase(svgs[0], "Linear fit (R² = " + S.r2Lin.toFixed(6) + ")", "I_out (µA, log)", true);
+  el("path",{d:linePath(L.r.map(function(r,i){ return [lx(r), lyLog(L.i[i])]; })),"class":"sig"}, svgs[0]);
+  positiveSegments(L.linFit).forEach(function(seg){ el("path",{d:linePath(seg),"class":"fit-lin"}, svgs[0]); });
+  el("circle",{cx:lx(S.opR),cy:lyLog(S.opIua),r:5.5,fill:"var(--plate)",stroke:"var(--ok)","stroke-width":2}, svgs[0]);
+  el("circle",{cx:lx(L.r[S.maxDevIdx]),cy:lyLog(L.i[S.maxDevIdx]),r:5.5,fill:"var(--plate)",stroke:"var(--opt)","stroke-width":2}, svgs[0]);
+
+  // Panel 2: Linear fit error
+  drawBase(svgs[1], "Linear fit error (" + S.nlLinPct.toFixed(3) + "% FSO)", "Error (µA)", false);
+  el("line",{x1:X0,x2:X1,y1:lyErr(S.maxLinErrUa),y2:lyErr(S.maxLinErrUa),"class":"ref-lim"}, svgs[1]);
+  el("line",{x1:X0,x2:X1,y1:lyErr(-S.maxLinErrUa),y2:lyErr(-S.maxLinErrUa),"class":"ref-lim"}, svgs[1]);
+  el("path",{d:linePath(L.r.map(function(r,i){ return [lx(r), lyErr(L.linErr[i])]; })),"class":"sig"}, svgs[1]);
+  el("circle",{cx:lx(L.r[S.maxDevIdx]),cy:lyErr(L.linErr[S.maxDevIdx]),r:5.5,fill:"var(--plate)",stroke:"var(--opt)","stroke-width":2}, svgs[1]);
+
+  // Panel 3: Quadratic fit (log-log)
+  drawBase(svgs[2], "Quadratic fit (R² = " + S.r2Quad.toFixed(6) + ")", "I_out (µA, log)", true);
+  el("path",{d:linePath(L.r.map(function(r,i){ return [lx(r), lyLog(L.i[i])]; })),"class":"sig"}, svgs[2]);
+  positiveSegments(L.quadFit).forEach(function(seg){ el("path",{d:linePath(seg),"class":"fit-quad"}, svgs[2]); });
+  el("circle",{cx:lx(S.opR),cy:lyLog(S.opIua),r:5.5,fill:"var(--plate)",stroke:"var(--ok)","stroke-width":2}, svgs[2]);
+
+  // Panel 4: Quadratic fit error
+  drawBase(svgs[3], "Quadratic fit error (" + S.nlQuadPct.toFixed(3) + "% FSO)", "Error (µA)", false);
+  el("line",{x1:X0,x2:X1,y1:lyErr(S.maxQuadErrUa),y2:lyErr(S.maxQuadErrUa),"class":"ref-lim"}, svgs[3]);
+  el("line",{x1:X0,x2:X1,y1:lyErr(-S.maxQuadErrUa),y2:lyErr(-S.maxQuadErrUa),"class":"ref-lim"}, svgs[3]);
+  el("path",{d:linePath(L.r.map(function(r,i){ return [lx(r), lyErr(L.quadErr[i])]; })),"class":"sig"}, svgs[3]);
+
+  var curs = svgs.map(function(s){ return el("line",{x1:X0,x2:X0,y1:Y0,y2:Y1,"class":"cursor-line"}, s); });
+  var dots = svgs.map(function(s){ return el("circle",{r:4.5,fill:"var(--opt)","class":"cursor-dot"}, s); });
+
+  bindChartNav({
+    box: $("lin-box"), tip: $("lin-tip"), status: $("lin-status"),
+    len: L.r.length, defaultIdx: nearestIdx(L.r, S.opR), bigStep: 10,
+    idxFromEvent: function(e){
+      var targetSvg = e.target.closest ? e.target.closest("svg") : null;
+      if(!targetSvg || svgs.indexOf(targetSvg) < 0) return null;
+      var r = targetSvg.getBoundingClientRect();
+      var vx = (e.clientX - r.left) / r.width * 520;
+      var frac = Math.max(0, Math.min(1, (vx - X0) / (X1 - X0)));
+      return nearestIdx(L.r, Math.pow(10, frac * 6));
+    },
+    render: function(i){
+      var x = lx(L.r[i]);
+      var ys = [lyLog(L.i[i]), lyErr(L.linErr[i]), lyLog(L.i[i]), lyErr(L.quadErr[i])];
+      for(var k=0;k<4;k++){
+        curs[k].setAttribute("x1", x); curs[k].setAttribute("x2", x); curs[k].style.display = "block";
+        dots[k].setAttribute("cx", x); dots[k].setAttribute("cy", ys[k]); dots[k].style.display = "block";
+      }
+      var rStr = fmtOhm(L.r[i]), iStr = fmtUa(L.i[i]);
+      var leStr = (L.linErr[i] >= 0 ? "+" : "") + fmtUa(L.linErr[i]);
+      var qeStr = (L.quadErr[i] >= 0 ? "+" : "") + fmtUa(L.quadErr[i]);
+      return {
+        fracX: x / 520,
+        statusHtml: "<strong>R = " + rStr + "</strong> · Actual <strong>" + iStr + "</strong> · Linear err <strong>" + leStr + "</strong> · Quad err <strong>" + qeStr + "</strong>",
+        tipHtml: "<b>R<sub>soil</sub> = " + rStr + "</b><br>Actual: " + iStr + "<br>Linear fit: " + fmtUa(L.linFit[i]) + " (err " + leStr + ")<br>Quad fit: " + fmtUa(L.quadFit[i]) + " (err " + qeStr + ")"
+      };
+    },
+    clear: function(){ for(var k=0;k<4;k++){ curs[k].style.display = dots[k].style.display = "none"; } }
+  });
+
+  // Fallback table (21 evenly spaced rows from 100)
+  var tbody = $("lin-table").querySelector("tbody");
+  for(var k=0;k<L.r.length;k+=5){
+    addRow(tbody, [fmtOhm(L.r[k]), L.i[k].toFixed(1), L.linFit[k].toFixed(1), L.linErr[k].toFixed(1), L.quadFit[k].toFixed(1), L.quadErr[k].toFixed(1)]);
+  }
+  var last = L.r.length - 1;
+  addRow(tbody, [fmtOhm(L.r[last]), L.i[last].toFixed(1), L.linFit[last].toFixed(1), L.linErr[last].toFixed(1), L.quadFit[last].toFixed(1), L.quadErr[last].toFixed(1)]);
+})();
+
+// 3. AC current 100 ms (optimized cell, 15 kOhm)
+(function(){
+  var A = P.dyn100, svg = $("dyn100-chart");
+  var X0 = 76, X1 = 652, Y0 = 26, Y1 = 222;
+  var sx = function(t){ return X0 + t / 100 * (X1 - X0); };
+  var sy = function(i){ return Y1 - (i + 0.1) / 0.2 * (Y1 - Y0); };
+
+  [0,20,40,60,80,100].forEach(function(t){
+    var x = sx(t);
+    el("line",{x1:x,x2:x,y1:Y0,y2:Y1,"class":"grid"}, svg);
+    txt(svg, x, Y1 + 20, t + " ms", {"text-anchor":"middle"});
+  });
+  [-0.1,-0.05,0,0.05,0.1].forEach(function(v){
+    var y = sy(v);
+    el("line",{x1:X0,x2:X1,y1:y,y2:y,"class":v === 0 ? "ax" : "grid"}, svg);
+    txt(svg, X0 - 8, y + 4, (v > 0 ? "+" : "") + v.toFixed(2), {"text-anchor":"end"});
+  });
+  el("line",{x1:X0,x2:X1,y1:Y1,y2:Y1,"class":"ax"}, svg);
+  txt(svg, X0, Y0 - 10, "Output current (mA)", {"class":"ttl"});
+  txt(svg, X1, Y1 + 40, "Time (ms)", {"text-anchor":"end"});
+
+  // Steady-state peak reference (+/- 0.06667 mA)
+  [0.06667, -0.06667].forEach(function(v){ el("line",{x1:X0,x2:X1,y1:sy(v),y2:sy(v),"class":"ref"}, svg); });
+  el("path",{d:linePath(A.t.map(function(t,i){ return [sx(t), sy(A.i[i])]; })),"class":"sig-thin"}, svg);
+
+  var cur = el("line",{x1:X0,x2:X0,y1:Y0,y2:Y1,"class":"cursor-line"}, svg);
+  var dot = el("circle",{r:4.5,fill:"var(--opt)","class":"cursor-dot"}, svg);
+
+  bindChartNav({
+    box: $("dyn100-box"), tip: $("dyn100-tip"), status: $("dyn100-status"),
+    len: A.t.length, defaultIdx: 11, bigStep: 20,
+    idxFromEvent: function(e){
+      var r = svg.getBoundingClientRect();
+      var vx = (e.clientX - r.left) / r.width * 680;
+      var frac = Math.max(0, Math.min(1, (vx - X0) / (X1 - X0)));
+      return nearestIdx(A.t, frac * 100);
+    },
+    render: function(i){
+      var x = sx(A.t[i]), y = sy(A.i[i]);
+      cur.setAttribute("x1", x); cur.setAttribute("x2", x); cur.style.display = "block";
+      dot.setAttribute("cx", x); dot.setAttribute("cy", y); dot.style.display = "block";
+      var tStr = A.t[i].toFixed(3) + " ms", mStr = (A.i[i] >= 0 ? "+" : "") + A.i[i].toFixed(5) + " mA";
+      var uStr = (A.i[i] >= 0 ? "+" : "") + (A.i[i] * 1000).toFixed(2) + " µA";
+      return {
+        fracX: x / 680,
+        statusHtml: "<strong>t = " + tStr + "</strong> · Current <strong>" + mStr + "</strong> (" + uStr + ")",
+        tipHtml: "<b>t = " + tStr + "</b><br>Current: " + mStr + "<br>(" + uStr + ")"
+      };
+    },
+    clear: function(){ cur.style.display = dot.style.display = "none"; }
+  });
+
+  // Fallback table (every 50th row + final row = 27 rows)
+  var tbody = $("dyn100-table").querySelector("tbody");
+  for(var k=0;k<A.t.length;k+=50){
+    addRow(tbody, [A.t[k].toFixed(3), A.i[k].toFixed(5), (A.i[k] * 1000).toFixed(2)]);
+  }
+  var last = A.t.length - 1;
+  addRow(tbody, [A.t[last].toFixed(3), A.i[last].toFixed(5), (A.i[last] * 1000).toFixed(2)]);
+})();
+
+// 4. Filter run in current (20 s, reusing D.comp.t timestamps)
+(function(){
+  var C = P.compI, T = D.comp.t, svg = $("compi-chart");
+  var X0 = 76, X1 = 652, Y0 = 26, Y1 = 236;
+  var sx = function(t){ return X0 + t / 20 * (X1 - X0); };
+  var sy = function(i){ return Y1 - i / 0.12 * (Y1 - Y0); };
+
+  [0,4,8,12,16,20].forEach(function(t){
+    var x = sx(t);
+    el("line",{x1:x,x2:x,y1:Y0,y2:Y1,"class":"grid"}, svg);
+    txt(svg, x, Y1 + 20, t + " s", {"text-anchor":"middle"});
+  });
+  [0,0.02,0.04,0.06,0.08,0.10,0.12].forEach(function(v){
+    var y = sy(v);
+    el("line",{x1:X0,x2:X1,y1:y,y2:y,"class":v === 0 ? "ax" : "grid"}, svg);
+    txt(svg, X0 - 8, y + 4, v.toFixed(2), {"text-anchor":"end"});
+  });
+  el("line",{x1:X0,x2:X1,y1:Y1,y2:Y1,"class":"ax"}, svg);
+  txt(svg, X0, Y0 - 10, "Output current (mA)", {"class":"ttl"});
+  txt(svg, X1, Y1 + 40, "Time (s)", {"text-anchor":"end"});
+
+  // Exact per-20-sample noise envelope polygon + sampled noisy trace + true + compensated
+  var bandUp = [], bandDn = [];
+  for(var i=0;i<T.length;i++) bandUp.push([sx(T[i]), sy(C.measHi[i])]);
+  for(var j=T.length-1;j>=0;j--) bandDn.push([sx(T[j]), sy(C.measLo[j])]);
+  el("path",{d:linePath(bandUp.concat(bandDn)) + "Z","class":"meas-band"}, svg);
+  el("path",{d:linePath(T.map(function(t,i){ return [sx(t), sy(C.meas[i])]; })),"class":"meas-line"}, svg);
+  el("path",{d:linePath(T.map(function(t,i){ return [sx(t), sy(C.true[i])]; })),"class":"truth"}, svg);
+  el("path",{d:linePath(T.map(function(t,i){ return [sx(t), sy(C.comp[i])]; })),"class":"sig"}, svg);
+
+  var cur = el("line",{x1:X0,x2:X0,y1:Y0,y2:Y1,"class":"cursor-line"}, svg);
+  var dotT = el("circle",{r:4,fill:"var(--ink)","class":"cursor-dot"}, svg);
+  var dotM = el("circle",{r:4,fill:"var(--limit)","class":"cursor-dot"}, svg);
+  var dotC = el("circle",{r:4.5,fill:"var(--sig)","class":"cursor-dot"}, svg);
+
+  bindChartNav({
+    box: $("compi-box"), tip: $("compi-tip"), status: $("compi-status"),
+    len: T.length, defaultIdx: 200, bigStep: 25,
+    idxFromEvent: function(e){
+      var r = svg.getBoundingClientRect();
+      var vx = (e.clientX - r.left) / r.width * 680;
+      var frac = Math.max(0, Math.min(1, (vx - X0) / (X1 - X0)));
+      return nearestIdx(T, frac * 20);
+    },
+    render: function(i){
+      var x = sx(T[i]);
+      cur.setAttribute("x1", x); cur.setAttribute("x2", x); cur.style.display = "block";
+      dotT.setAttribute("cx", x); dotT.setAttribute("cy", sy(C.true[i])); dotT.style.display = "block";
+      dotM.setAttribute("cx", x); dotM.setAttribute("cy", sy(C.meas[i])); dotM.style.display = "block";
+      dotC.setAttribute("cx", x); dotC.setAttribute("cy", sy(C.comp[i])); dotC.style.display = "block";
+      var tStr = T[i].toFixed(2) + " s";
+      var trStr = C.true[i].toFixed(4) + " mA", meStr = C.meas[i].toFixed(4) + " mA", coStr = C.comp[i].toFixed(4) + " mA";
+      var bandStr = C.measLo[i].toFixed(4) + " to " + C.measHi[i].toFixed(4) + " mA";
+      return {
+        fracX: x / 680,
+        statusHtml: "<strong>t = " + tStr + "</strong> · True <strong>" + trStr + "</strong> · Measured <strong>" + meStr + "</strong> · Compensated <strong>" + coStr + "</strong>",
+        tipHtml: "<b>t = " + tStr + "</b><br>True: " + trStr + "<br>Measured: " + meStr + "<br>20 ms band: " + bandStr + "<br>Compensated: " + coStr
+      };
+    },
+    clear: function(){ cur.style.display = dotT.style.display = dotM.style.display = dotC.style.display = "none"; }
+  });
+
+  // Fallback table (21 rows at 1 s intervals)
+  var tbody = $("compi-table").querySelector("tbody");
+  for(var s=0;s<=20;s++){
+    var k = s * 50;
+    addRow(tbody, [T[k].toFixed(1), C.true[k].toFixed(4), C.meas[k].toFixed(4), C.measLo[k].toFixed(4) + " to " + C.measHi[k].toFixed(4), C.comp[k].toFixed(4)]);
+  }
+})();
 })();
 </script>
 </body>

@@ -1,0 +1,861 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Soil EC Sensor: series RLC model and cell redesign</title>
+<meta name="description" content="A two-electrode soil conductivity probe modeled as a series RLC circuit, a cell-constant redesign that lifts the fresh-water signal from 6.67 µA to 66.67 µA, and a noise and drift study. Simulation only.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#3e5a69">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%233e5a69'/%3E%3Cpath d='M5 24 A12 12 0 0 1 27 24' fill='none' stroke='%23f7f8f6' stroke-width='2.5'/%3E%3Cpath d='M16 27 L22 12' stroke='%23e09a2a' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:"Big Shoulders";src:url(assets/fonts/big-shoulders-700.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Big Shoulders";src:url(assets/fonts/big-shoulders-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Work Sans";src:url(assets/fonts/work-sans-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Work Sans";src:url(assets/fonts/work-sans-700.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Work Sans";src:url(assets/fonts/work-sans-400i.woff2) format("woff2");font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:"Math Italic";src:url(assets/fonts/noto-serif-italic.woff2) format("woff2");font-style:italic;font-display:swap}
+
+:root{
+  --housing:#3e5a69; --housing-deep:#2c4350; --housing-edge:#557384; --on-housing:#eef2f1; --on-housing-2:#c3d0d4;
+  --plate:#f7f8f6; --ground:#eceeeb; --ink:#15191b; --ink-2:#4a5458; --rule:#c6cdcd; --rule-soft:#dde2e1;
+  --opt:#c27800; --opt-text:#8a5400; --opt-wash:rgba(194,120,0,.12);
+  --base:#59636a; --limit:#c0331f; --limit-text:#a3271a; --limit-wash:rgba(192,51,31,.13);
+  --mirror-a:#d9dedf; --mirror-b:#f3f5f5;
+  --display:"Big Shoulders","Work Sans",system-ui,sans-serif;
+  --body:"Work Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --math:"Math Italic","Noto Serif",Georgia,serif;
+  --gutter:clamp(16px,4vw,48px);
+  color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --housing:#1f2d35; --housing-deep:#152027; --housing-edge:#30444f; --on-housing:#e4ebec; --on-housing-2:#9fb1b7;
+  --plate:#11171a; --ground:#0b1013; --ink:#e6ebe9; --ink-2:#a3aeb1; --rule:#33403f; --rule-soft:#232e30;
+  --opt:#f0a43a; --opt-text:#f3b25a; --opt-wash:rgba(240,164,58,.14);
+  --base:#9aa6ac; --limit:#ff6b56; --limit-text:#ff8a78; --limit-wash:rgba(255,107,86,.16);
+  --mirror-a:#26302f; --mirror-b:#1a2224;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --housing:#1f2d35; --housing-deep:#152027; --housing-edge:#30444f; --on-housing:#e4ebec; --on-housing-2:#9fb1b7;
+    --plate:#11171a; --ground:#0b1013; --ink:#e6ebe9; --ink-2:#a3aeb1; --rule:#33403f; --rule-soft:#232e30;
+    --opt:#f0a43a; --opt-text:#f3b25a; --opt-wash:rgba(240,164,58,.14);
+    --base:#9aa6ac; --limit:#ff6b56; --limit-text:#ff8a78; --limit-wash:rgba(255,107,86,.16);
+    --mirror-a:#26302f; --mirror-b:#1a2224;
+    color-scheme:dark;
+  }
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;background:var(--plate);color:var(--ink);font:400 1.0625rem/1.6 var(--body);font-variant-numeric:lining-nums;overflow-x:hidden}
+::selection{background:var(--opt);color:#111}
+a{color:inherit;text-underline-offset:.18em;text-decoration-thickness:1px}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:2px solid var(--opt);outline-offset:3px;border-radius:2px}
+img{max-width:100%;height:auto;display:block}
+var,.v{font-family:var(--math);font-style:italic;font-weight:400}
+sub,sup{font-size:.72em;line-height:0}
+html{scrollbar-color:var(--housing-edge) var(--ground)}
+.skip{position:absolute;left:-9999px;top:8px;background:var(--plate);color:var(--ink);padding:8px 12px;z-index:9}
+.skip:focus{left:8px}
+
+/* ---------- housing ---------- */
+.housing{background:var(--housing);color:var(--on-housing);position:relative}
+.engrave{font-family:var(--display);font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.topbar{display:flex;align-items:center;gap:1rem 1.5rem;flex-wrap:wrap;padding:14px var(--gutter);border-bottom:1px solid var(--housing-deep);box-shadow:inset 0 -1px 0 var(--housing-edge)}
+.mark{font-family:var(--display);font-weight:700;font-size:1.25rem;letter-spacing:.03em;text-transform:uppercase;text-decoration:none;margin-right:auto;white-space:nowrap}
+.mark span{color:var(--on-housing-2);font-weight:400}
+.nav{display:flex;gap:.25rem 1.1rem;flex-wrap:wrap;font-family:var(--display);font-weight:700;font-size:1.02rem;text-transform:uppercase;letter-spacing:.04em}
+.nav a{text-decoration:none;color:var(--on-housing-2);padding:4px 0}
+.nav a:hover{color:var(--on-housing)}
+.linkplate{display:inline-flex;align-items:center;gap:.45em;font-family:var(--display);font-weight:700;font-size:1rem;letter-spacing:.04em;text-transform:uppercase;text-decoration:none;color:var(--on-housing);padding:7px 12px;border:1px solid var(--housing-edge);border-radius:3px;background:var(--housing-deep);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.linkplate:hover{border-color:var(--on-housing-2)}
+.linkplate svg{width:15px;height:15px}
+.theme-btn{appearance:none;background:none;border:0;color:var(--on-housing-2);cursor:pointer;display:inline-flex;align-items:center;gap:.5em;font:700 1rem var(--display);letter-spacing:.04em;text-transform:uppercase;padding:6px 2px}
+.theme-btn .sw{width:34px;height:18px;border-radius:9px;background:var(--housing-deep);border:1px solid var(--housing-edge);position:relative}
+.theme-btn .sw::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:var(--on-housing-2);transition:transform .2s ease-out}
+.theme-btn[aria-pressed="true"] .sw::after{transform:translateX(16px);background:var(--opt)}
+
+/* ---------- instrument ---------- */
+.instrument{padding:clamp(20px,3vw,40px) var(--gutter) clamp(28px,4vw,52px)}
+.inst-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:start;max-width:1440px;margin:0 auto}
+.window{background:var(--plate);border-radius:10px;padding:clamp(8px,1.4vw,16px) clamp(8px,1.4vw,16px) 4px;box-shadow:inset 0 3px 10px rgba(0,0,0,.28),0 0 0 6px var(--housing-deep),0 0 0 7px var(--housing-edge);color:var(--ink)}
+.dial{display:block;width:100%;height:auto;touch-action:manipulation}
+.dial .tick{stroke:var(--ink);stroke-width:1.2}
+.dial .tick.major{stroke-width:2}
+.dial .lab{fill:var(--ink);font:700 15px var(--display);text-anchor:middle;dominant-baseline:middle}
+.dial .lab.sm{font-size:13px;fill:var(--ink-2)}
+.dial .lab.r{font-weight:400;font-size:13px}
+.dial .scale-line{fill:none;stroke:var(--ink);stroke-width:1.2}
+.dial .over{fill:none;stroke:var(--limit);stroke-width:7}
+.dial .needle{stroke-linecap:round}
+.dial .face-note{fill:var(--ink-2);font:400 12px var(--body)}
+.dial-legend{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:6px 6px 10px;font-size:.84rem;color:var(--ink-2)}
+.key{display:inline-flex;align-items:center;gap:.45em}
+.key i{display:inline-block;width:22px;height:0;border-top:3px solid var(--opt)}
+.key i.b{border-top:3px dashed var(--base)}
+.scale-key{flex-basis:100%;font-size:.8rem}
+.lamp{display:inline-flex;align-items:center;gap:.45em;font:700 .95rem var(--display);letter-spacing:.05em;text-transform:uppercase;color:var(--ink-2)}
+.lamp b{width:11px;height:11px;border-radius:50%;background:var(--rule);box-shadow:inset 0 1px 2px rgba(0,0,0,.35)}
+.lamp.on{color:var(--limit-text)}
+.lamp.on b{background:var(--limit);box-shadow:0 0 0 3px var(--limit-wash)}
+
+.controls{display:grid;grid-template-columns:auto auto 1fr;gap:18px clamp(18px,2.4vw,36px);margin-top:26px;align-items:start}
+.ctl-label{display:block;font:700 1rem var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--on-housing-2);margin-bottom:10px}
+.lever{display:inline-grid;grid-template-columns:1fr 1fr;border:1px solid var(--housing-edge);border-radius:4px;background:var(--housing-deep);padding:3px;gap:3px}
+.lever button{appearance:none;border:0;border-radius:3px;background:transparent;color:var(--on-housing-2);cursor:pointer;padding:9px 12px;text-align:left;font:700 1.05rem/1.1 var(--display);letter-spacing:.03em;min-width:7.2rem}
+.lever button small{display:block;font:400 .78rem/1.3 var(--body);letter-spacing:0;color:inherit;opacity:.85;margin-top:2px}
+.lever button[aria-checked="true"]{background:var(--plate);color:var(--ink);box-shadow:0 2px 4px rgba(0,0,0,.3)}
+.lever button[data-k="0.1"][aria-checked="true"]{box-shadow:inset 0 -3px 0 var(--opt),0 2px 4px rgba(0,0,0,.3)}
+.lever button[data-k="1"][aria-checked="true"]{box-shadow:inset 0 -3px 0 var(--base),0 2px 4px rgba(0,0,0,.3)}
+.rotary{display:flex;align-items:center;gap:14px}
+.knob{width:68px;height:68px;border-radius:50%;background:radial-gradient(circle at 50% 38%,#4a4f52,#1d2124 70%);box-shadow:0 3px 6px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.12);position:relative;flex:none}
+.knob::after{content:"";position:absolute;left:50%;top:6px;width:3px;height:19px;margin-left:-1.5px;border-radius:2px;background:#f2f3f1}
+.knob.turn{transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+.positions{display:grid;grid-template-columns:repeat(3,auto);gap:4px 4px}
+.positions button{appearance:none;border:1px solid transparent;background:none;color:var(--on-housing-2);font:700 .98rem var(--display);letter-spacing:.03em;padding:4px 7px;border-radius:3px;cursor:pointer;white-space:nowrap}
+.positions button:hover{color:var(--on-housing)}
+.positions button[aria-checked="true"]{color:var(--on-housing);border-color:var(--on-housing-2)}
+.soil{min-width:0}
+.soil-row{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.soil-knob{width:84px;height:84px;cursor:grab;touch-action:none}
+.soil-knob:active{cursor:grabbing}
+.soil-knob:focus-visible{outline-offset:6px;border-radius:50%}
+.presets{display:flex;flex-wrap:wrap;gap:6px}
+.presets button{appearance:none;border:1px solid var(--housing-edge);background:var(--housing-deep);color:var(--on-housing);font:400 .86rem/1.25 var(--body);padding:6px 9px;border-radius:3px;cursor:pointer;text-align:left}
+.presets button b{display:block;font:700 .98rem var(--display);letter-spacing:.03em;text-transform:uppercase}
+.presets button:hover{border-color:var(--on-housing-2)}
+.presets button[aria-pressed="true"]{border-color:var(--on-housing);background:var(--housing-edge)}
+
+.side h1{font-family:var(--display);font-weight:700;font-size:clamp(2.6rem,5.2vw,4.6rem);line-height:.92;letter-spacing:-.005em;margin:0 0 .3em;text-transform:uppercase;text-wrap:balance}
+.side .thesis{font-size:1.08rem;line-height:1.55;color:var(--on-housing);margin:0 0 1.1rem;max-width:34ch}
+.side .thesis strong{color:#fff;font-weight:700}
+:root[data-theme="dark"] .side .thesis strong{color:var(--on-housing)}
+.prompt{display:flex;gap:.6em;align-items:baseline;font:700 1.05rem var(--display);letter-spacing:.04em;text-transform:uppercase;color:var(--opt);margin:0 0 1rem}
+.readouts{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--housing-edge);margin:0}
+.readouts div{padding:10px 0 9px;border-bottom:1px solid var(--housing-edge)}
+.readouts div:nth-child(odd){padding-right:12px}
+.readouts div:nth-child(even){padding-left:12px;border-left:1px solid var(--housing-edge)}
+.readouts dt{font:400 .82rem/1.2 var(--body);color:var(--on-housing-2)}
+.readouts dd{margin:2px 0 0;font:700 1.75rem/1.05 var(--display);letter-spacing:.01em;font-variant-numeric:tabular-nums}
+.readouts dd.big{font-size:2.5rem;color:var(--opt)}
+.readouts dd.big.base{color:var(--on-housing)}
+.readouts dd small{font-size:.6em;font-weight:400;color:var(--on-housing-2);margin-left:.15em}
+.status{min-height:1.5em;margin:.7rem 0 0;font-size:.9rem;color:var(--on-housing-2)}
+.status.warn{color:#ffb4a8}
+:root:not([data-theme="dark"]) .status.warn{color:#ffd2ca}
+.prov{margin:.9rem 0 0;font-size:.82rem;line-height:1.5;color:var(--on-housing-2)}
+.prov code{font-family:var(--display);font-weight:700;font-size:1.02em;letter-spacing:.02em;color:var(--on-housing)}
+.screw{position:absolute;width:13px;height:13px;border-radius:50%;background:var(--housing-deep);box-shadow:inset 0 1px 1px rgba(0,0,0,.4),0 1px 0 var(--housing-edge)}
+.screw::after{content:"";position:absolute;left:2px;right:2px;top:5.5px;height:2px;background:var(--housing-edge);transform:rotate(35deg)}
+
+/* ---------- manual sections ---------- */
+main section{padding:clamp(56px,8vw,112px) var(--gutter) 0}
+.wrap{max-width:1180px;margin:0 auto}
+h2{font-family:var(--display);font-weight:700;font-size:clamp(2rem,3.6vw,3.1rem);line-height:1;letter-spacing:0;text-transform:uppercase;margin:0 0 .55em;text-wrap:balance}
+h3{font-family:var(--display);font-weight:700;font-size:1.35rem;line-height:1.1;letter-spacing:.02em;text-transform:uppercase;margin:0 0 .45em}
+p{margin:0 0 1em;max-width:68ch}
+.lede{font-size:1.2rem;line-height:1.5;max-width:56ch}
+.split{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,64px);align-items:start}
+.tiers{display:grid;gap:22px;margin-top:8px}
+.tier{border-top:1px solid var(--rule);padding-top:12px}
+.tier .claim{font-weight:700;margin:0 0 4px}
+.tier .num{font:700 2.2rem/1 var(--display);margin:0 0 6px;font-variant-numeric:tabular-nums}
+.tier .num.opt{color:var(--opt-text)}
+.tier .limit{font-size:.92rem;color:var(--ink-2);margin:0}
+.tier .limit b{color:var(--limit-text);font-weight:700}
+figure{margin:0}
+.chart{width:100%;height:auto;display:block;overflow:visible}
+.chart text{fill:var(--ink-2);font:400 12px var(--body)}
+.chart .ax{stroke:var(--rule);stroke-width:1}
+.chart .grid{stroke:var(--rule-soft);stroke-width:1}
+.chart .ttl{fill:var(--ink);font:700 14px var(--display);letter-spacing:.04em;text-transform:uppercase}
+.chart .opt{stroke:var(--opt);fill:none;stroke-width:2.4}
+.chart .base{stroke:var(--base);fill:none;stroke-width:2;stroke-dasharray:6 5}
+.chart .truth{stroke:var(--ink);fill:none;stroke-width:1.6}
+.chart .raw{stroke:var(--base);fill:none;stroke-width:1;opacity:.55}
+.chart .err{fill:var(--limit-wash);stroke:none}
+.chart .anno{fill:var(--ink);font:700 13px var(--display);letter-spacing:.03em}
+.chart .anno.o{fill:var(--opt-text)}
+figcaption{font-size:.86rem;color:var(--ink-2);margin-top:10px;max-width:72ch}
+.tablebox{overflow-x:auto;margin:28px 0 0;border-top:2px solid var(--ink)}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:.95rem}
+th,td{padding:9px 12px 9px 0;text-align:left;border-bottom:1px solid var(--rule);vertical-align:baseline}
+th{font:700 1rem var(--display);letter-spacing:.04em;text-transform:uppercase;color:var(--ink-2)}
+td.n,th.n{text-align:right}
+tr.total td{font-weight:700;border-bottom:2px solid var(--ink)}
+.col-opt{color:var(--opt-text)}
+td.col-opt{font-weight:700}
+.model-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:start}
+.eq{font-family:var(--math);font-style:italic;font-size:1.25rem;line-height:1.5;margin:14px 0 18px;padding:14px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);overflow-x:auto;white-space:nowrap}
+.eq .up{font-style:normal;font-family:var(--body);font-size:.92em}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .2em}
+.frac>span:first-child{border-bottom:1px solid currentColor;padding:0 .2em}
+.circuit{width:100%;height:auto;display:block}
+.circuit .w{stroke:var(--ink);stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.circuit .c{stroke:var(--ink);stroke-width:2.4;fill:none;stroke-linejoin:round}
+.circuit text{fill:var(--ink);font:700 15px var(--display);letter-spacing:.03em}
+.circuit .t2{fill:var(--ink-2);font:400 13px var(--body);letter-spacing:0}
+.circuit .mi{font-family:var(--math);font-style:italic;font-weight:400;font-size:17px;letter-spacing:0}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-top:1px solid var(--rule);margin-top:34px}
+.facts div{padding:14px 18px 14px 0}
+.facts div+div{padding-left:18px;border-left:1px solid var(--rule)}
+.facts b{display:block;font:700 1.9rem/1 var(--display);margin-bottom:6px;font-variant-numeric:tabular-nums}
+.facts span{font-size:.9rem;color:var(--ink-2)}
+
+.filter-head{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;margin-bottom:14px}
+.switchrow{display:inline-flex;border:1px solid var(--ink);border-radius:4px;overflow:hidden}
+.switchrow button{appearance:none;border:0;background:var(--plate);color:var(--ink);font:700 1.02rem var(--display);letter-spacing:.04em;text-transform:uppercase;padding:9px 14px;cursor:pointer}
+.switchrow button+button{border-left:1px solid var(--ink)}
+.switchrow button[aria-checked="true"]{background:var(--ink);color:var(--plate)}
+.switchrow button[data-w="long"][aria-checked="true"]{background:var(--opt);color:#16110a}
+.readline{display:flex;flex-wrap:wrap;gap:8px 28px;margin:14px 0 0;font-size:.95rem}
+.readline b{font:700 1.3rem var(--display);font-variant-numeric:tabular-nums}
+.readline .bad b{color:var(--limit-text)}
+.note{font-size:.88rem;color:var(--ink-2)}
+
+.scope{display:grid;grid-template-columns:1fr 1fr;gap:0;border-top:2px solid var(--ink)}
+.scope>div{padding:20px 24px 8px 0}
+.scope>div+div{padding-left:24px;border-left:1px solid var(--rule)}
+.scope ul{margin:0;padding:0;list-style:none}
+.scope li{padding:10px 0;border-bottom:1px solid var(--rule-soft)}
+.scope li:last-child{border-bottom:0}
+.scope h3.no{color:var(--limit-text)}
+
+.plates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,3vw,40px)}
+.plates figure{border-top:1px solid var(--rule);padding-top:12px}
+.plates img{background:#fff;border:1px solid var(--rule-soft)}
+.plates figcaption b{color:var(--ink);font-weight:700}
+
+footer.housing{margin-top:clamp(64px,9vw,128px);padding:clamp(32px,5vw,56px) var(--gutter) calc(clamp(28px,4vw,44px) + env(safe-area-inset-bottom,0px))}
+.foot{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:28px 48px}
+.foot p{color:var(--on-housing-2);max-width:60ch}
+.foot p strong{color:var(--on-housing)}
+.foot .links{display:flex;flex-wrap:wrap;gap:10px;align-content:start}
+
+@media (max-width:980px){
+  .inst-grid{grid-template-columns:1fr}
+  .side{display:contents}
+  .side h1{order:0}.side .thesis{order:1;max-width:60ch}.meter{order:2}
+  .prompt{order:3}.readouts{order:4}.status{order:5}.prov{order:6}
+  .split,.model-grid,.foot{grid-template-columns:1fr}
+}
+@media (max-width:720px){
+  .controls{grid-template-columns:1fr 1fr}
+  .soil{grid-column:1/-1}
+  .facts{grid-template-columns:1fr}
+  .facts div+div{padding-left:0;border-left:0;border-top:1px solid var(--rule)}
+  .scope{grid-template-columns:1fr}
+  .scope>div+div{padding-left:0;border-left:0;border-top:1px solid var(--rule)}
+  .plates{grid-template-columns:1fr}
+  .nav{order:3;width:100%}
+  .readouts dd{font-size:1.5rem}
+  .readouts dd.big{font-size:2.1rem}
+}
+@media (max-width:600px){ .dial .lab{font-size:21px} .dial .lab.sm,.dial .lab.r{font-size:18px} }
+@media (max-width:440px){
+  .controls{grid-template-columns:1fr}
+  .lever button{min-width:0}
+  .topbar .linkplate.paper{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{transition:none!important;animation:none!important}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#cell">Skip to the write-up</a>
+
+<header class="housing">
+  <div class="topbar">
+    <a class="mark" href="#top" id="top">Soil EC sensor <span>/ series RLC</span></a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#cell">Cell</a><a href="#model">Model</a><a href="#filter">Filter</a><a href="#benchmark">Benchmark</a><a href="#scope">Scope</a>
+    </nav>
+    <button class="theme-btn" id="theme" type="button" aria-pressed="false"><span class="sw" aria-hidden="true"></span>Dark</button>
+    <a class="linkplate" href="https://github.com/andrew-abdelmalak/soil-salinity-ec-sensor"><svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>Repository</a>
+    <a class="linkplate paper" href="pdfjs/web/viewer.html?file=../../docs/Soil_EC_Sensor_Design.pdf">Paper (PDF)</a>
+  </div>
+
+  <div class="instrument">
+    <span class="screw" style="left:14px;bottom:14px" aria-hidden="true"></span>
+    <span class="screw" style="right:14px;bottom:14px" aria-hidden="true"></span>
+    <div class="inst-grid">
+      <div class="meter">
+        <div class="window">
+          <svg class="dial" id="dial" viewBox="0 0 640 356" role="img" aria-labelledby="dial-t dial-d">
+            <title id="dial-t">Meter reading</title>
+            <desc id="dial-d">Arc meter with three printed scales: current, soil conductivity, and soil resistance.</desc>
+            <defs>
+              <linearGradient id="mirror" x1="0" x2="1" y1="0" y2="0">
+                <stop offset="0" stop-color="var(--mirror-a)"/><stop offset=".5" stop-color="var(--mirror-b)"/><stop offset="1" stop-color="var(--mirror-a)"/>
+              </linearGradient>
+            </defs>
+            <g id="scales"></g>
+            <line id="ghost" class="needle" stroke="var(--base)" stroke-width="2" stroke-dasharray="7 6" x1="320" y1="340" x2="320" y2="80"/>
+            <line id="needle" class="needle" stroke="var(--ink)" stroke-width="2.6" x1="320" y1="340" x2="320" y2="60"/>
+            <circle cx="320" cy="340" r="15" fill="var(--housing)"/>
+            <circle id="hub" cx="320" cy="340" r="6" fill="var(--opt)"/>
+          </svg>
+          <div class="dial-legend">
+            <span class="key"><i id="key-a"></i><span id="key-a-t">Needle: optimized cell, K 0.1</span></span>
+            <span class="key"><i class="b" id="key-b"></i><span id="key-b-t">Dashed: baseline cell, K 1.0, same soil</span></span>
+            <span class="lamp" id="over"><b aria-hidden="true"></b>Over range</span>
+            <span class="scale-key" id="scale-key"></span>
+          </div>
+        </div>
+
+        <div class="controls">
+          <div>
+            <span class="ctl-label" id="cell-l">Cell</span>
+            <div class="lever" role="radiogroup" aria-labelledby="cell-l" id="cell-switch">
+              <button type="button" role="radio" data-k="1" aria-checked="true">K 1.0<small>baseline cell</small></button>
+              <button type="button" role="radio" data-k="0.1" aria-checked="false">K 0.1<small>optimized cell</small></button>
+            </div>
+          </div>
+          <div>
+            <span class="ctl-label" id="range-l">Range</span>
+            <div class="rotary">
+              <div class="knob turn" id="range-knob" aria-hidden="true"></div>
+              <div class="positions" role="radiogroup" aria-labelledby="range-l" id="range"></div>
+            </div>
+          </div>
+          <div class="soil">
+            <span class="ctl-label" id="soil-l">Soil conductivity</span>
+            <div class="soil-row">
+              <svg class="soil-knob" id="soil-knob" viewBox="0 0 84 84" role="slider" tabindex="0" aria-labelledby="soil-l" aria-valuemin="0" aria-valuemax="1000" aria-valuenow="0" aria-valuetext="">
+                <circle cx="42" cy="42" r="40" fill="var(--housing-deep)" stroke="var(--housing-edge)"/>
+                <g id="soil-ticks"></g>
+                <circle cx="42" cy="42" r="27" fill="#25292c" stroke="#111" />
+                <line id="soil-ptr" x1="42" y1="42" x2="42" y2="20" stroke="#f2f3f1" stroke-width="3" stroke-linecap="round"/>
+              </svg>
+              <div class="presets" id="presets"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="side">
+        <h1>Soil salinity sensor</h1>
+        <p class="thesis">We modeled a two-electrode soil conductivity probe as a series RLC circuit, then redesigned its cell. In fresh water the redesign lifts the signal from <strong>6.67 µA to 66.67 µA</strong>. Everything here is simulation: no probe was built.</p>
+        <p class="prompt" id="prompt">Flip the cell switch to K 0.1</p>
+        <dl class="readouts" aria-live="polite">
+          <div><dt>Peak current, 1 V at 1 kHz</dt><dd class="big base" id="r-i">0</dd></div>
+          <div><dt>Soil resistance <var>R</var><sub>soil</sub> = <var>K</var>/EC</dt><dd id="r-r">0</dd></div>
+          <div><dt>Soil conductivity (EC)</dt><dd id="r-ec">0</dd></div>
+          <div><dt>Damping ratio <var>ζ</var></dt><dd id="r-z">0</dd></div>
+          <div><dt>Charging constant <var>τ</var><sub>RC</sub></dt><dd id="r-t">0</dd></div>
+          <div><dt>Natural frequency <var>f</var><sub>n</sub></dt><dd id="r-f">0</dd></div>
+        </dl>
+        <p class="status" id="status" role="status"></p>
+        <p class="prov">Computed in your browser from <code>H(s) = C s / (L C s² + R C s + 1)</code> with <var>L</var> = 3 µH and <var>C</var><sub>dl</sub> = 10 µF (K 1.0) or 20 µF (K 0.1), the same equations as <code>src/soil_sensor/model.py</code>. The EC and resistance scales are printed for <var>I</var> = <var>V</var>/<var>R</var>; the needle uses the exact admittance.</p>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section id="cell" aria-labelledby="cell-h">
+    <div class="wrap split">
+      <div>
+        <h2 id="cell-h">Why a smaller cell constant</h2>
+        <p class="lede">A two-electrode probe reads soil resistance <var>R</var><sub>soil</sub> = <var>K</var><sub>cell</sub>/EC. With the standard <var>K</var><sub>cell</sub> = 1.0 cm<sup>−1</sup>, fresh water sits at 150 kΩ and the current is close to circuit noise.</p>
+        <p>We cut the cell constant to 0.1 cm<sup>−1</sup> by moving the electrodes closer and making them larger. The same soil now reads 15 kΩ. The larger electrodes roughly double the double-layer capacitance, from 10 µF to 20 µF, and the charging constant still drops because resistance falls further.</p>
+        <div class="tiers">
+          <div class="tier">
+            <p class="claim">Fresh-water signal</p>
+            <p class="num opt">6.67 → 66.67 µA</p>
+            <p class="limit">Ten times the current at 1 V, 1 kHz. <b>Limit:</b> no commercial probe uses <var>K</var> = 0.1 cm<sup>−1</sup>; fouling, fringe effects, and manufacturing need a prototype to judge.</p>
+          </div>
+          <div class="tier">
+            <p class="claim">Double-layer charging</p>
+            <p class="num opt">1.50 → 0.30 s</p>
+            <p class="limit"><var>τ</var><sub>RC</sub> = <var>R</var><sub>soil</sub><var>C</var><sub>dl</sub>, five times faster. The 2% step decay falls from 5.87 s to 1.17 s. <b>Limit:</b> computed from the model, not measured.</p>
+          </div>
+          <div class="tier">
+            <p class="claim">Non-linearity against resistance</p>
+            <p class="num">76.8% FSO</p>
+            <p class="limit">Current follows 1/<var>R</var>, so a straight-line fit fails (73.9% FSO for a quadratic). Against conductivity the response is linear, which is why the meter's EC scale above is evenly spaced and the resistance scale is crowded.</p>
+          </div>
+        </div>
+      </div>
+      <figure>
+        <svg class="chart" id="static-chart" viewBox="0 0 640 470" role="img" aria-labelledby="sc-t sc-d"><title id="sc-t">Peak current against soil conductivity, both cells</title><desc id="sc-d">Two parallel log-log lines from the archived static response data. At the fresh-water conductivity of 6.67 microsiemens per centimeter the baseline cell reads 6.67 microamps and the optimized cell 66.67 microamps.</desc></svg>
+        <figcaption>Peak current at 1 V, 1 kHz against soil conductivity. Lines plot <code>static_response_data.csv</code> (baseline) and <code>static_response_data_v2.csv</code> (optimized): each is the modeled 5 Ω to 200 kΩ sweep, placed on the conductivity axis with EC = <var>K</var>/<var>R</var>. The lines run parallel, ten times apart, until the double-layer capacitance flattens them in very salty soil.</figcaption>
+      </figure>
+    </div>
+    <div class="wrap">
+      <div class="tablebox">
+        <table>
+          <caption class="note" style="text-align:left;caption-side:bottom;padding-top:10px">Values from the repository README, reproduced by <code>uv run python -m soil_sensor</code>. <var>ζ</var> spans the salty case (50 Ω) to fresh water.</caption>
+          <thead><tr><th scope="col">Quantity</th><th scope="col" class="n">Baseline, K 1.0</th><th scope="col" class="n col-opt">Optimized, K 0.1</th><th scope="col" class="n">Change</th></tr></thead>
+          <tbody>
+            <tr><td>Cell constant <var>K</var><sub>cell</sub></td><td class="n">1.0 cm<sup>−1</sup></td><td class="n col-opt">0.1 cm<sup>−1</sup></td><td class="n">10× lower</td></tr>
+            <tr><td>Double-layer capacitance <var>C</var><sub>dl</sub></td><td class="n">10 µF</td><td class="n col-opt">20 µF</td><td class="n">2× higher</td></tr>
+            <tr><td>Lead inductance <var>L</var><sub>coil</sub></td><td class="n">3 µH</td><td class="n col-opt">3 µH</td><td class="n">unchanged</td></tr>
+            <tr><td>Fresh-water resistance</td><td class="n">150 kΩ</td><td class="n col-opt">15 kΩ</td><td class="n">10× lower</td></tr>
+            <tr><td>Fresh-water peak current</td><td class="n">6.67 µA</td><td class="n col-opt">66.67 µA</td><td class="n">10.0×</td></tr>
+            <tr><td>Natural frequency <var>f</var><sub>n</sub></td><td class="n">29.06 kHz</td><td class="n col-opt">20.55 kHz</td><td class="n">20.55× above 1 kHz</td></tr>
+            <tr><td>Damping ratio <var>ζ</var></td><td class="n">45.64 to 136,931</td><td class="n col-opt">64.55 to 19,365</td><td class="n">overdamped</td></tr>
+            <tr><td>Charging constant <var>τ</var><sub>RC</sub></td><td class="n">1.50 s</td><td class="n col-opt">0.30 s</td><td class="n">5.0× faster</td></tr>
+            <tr><td>2% step decay time</td><td class="n">5.87 s</td><td class="n col-opt">1.17 s</td><td class="n">5.0× faster</td></tr>
+            <tr><td>Inductive rise <var>τ</var><sub>L</sub> = <var>L</var>/<var>R</var></td><td class="n">0.02 ns</td><td class="n col-opt">0.20 ns</td><td class="n">sub-nanosecond</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="model" aria-labelledby="model-h">
+    <div class="wrap model-grid">
+      <div>
+        <h2 id="model-h">The model, from energy</h2>
+        <p>We treated the probe as one loop: lead inductance, the soil as a resistor, and the double layer at the electrodes as a capacitor. Taking charge <var>q</var> as the coordinate, the Lagrangian approach uses the magnetic co-energy, the stored electric energy, and a dissipation function:</p>
+        <div class="eq" role="math" aria-label="T star equals one half L q dot squared, V equals q squared over 2 C, D equals one half R q dot squared">
+          <var>T</var>* = ½<var>L</var><sub>coil</sub><var>q̇</var>²&ensp;&ensp;<var>V</var> = <span class="frac"><span><var>q</var>²</span><span>2<var>C</var><sub>dl</sub></span></span>&ensp;&ensp;<var>𝒟</var> = ½<var>R</var><sub>soil</sub><var>q̇</var>²
+        </div>
+        <p>The Euler–Lagrange equation with dissipation gives the loop equation, and with current <var>I</var> = <var>q̇</var> the Laplace transform gives the admittance the meter above evaluates:</p>
+        <div class="eq" role="math" aria-label="L q double dot plus R q dot plus q over C equals V in of t">
+          <var>L</var><sub>coil</sub><var>q̈</var> + <var>R</var><sub>soil</sub><var>q̇</var> + <span class="frac"><span><var>q</var></span><span><var>C</var><sub>dl</sub></span></span> = <var>V</var><sub>in</sub>(<var>t</var>)
+        </div>
+        <div class="eq" role="math" aria-label="H of s equals I of s over V of s equals C s over L C s squared plus R C s plus 1">
+          <var>H</var>(<var>s</var>) = <span class="frac"><span><var>I</var>(<var>s</var>)</span><span><var>V</var>(<var>s</var>)</span></span> = <span class="frac"><span><var>C</var><sub>dl</sub><var>s</var></span><span><var>L</var><sub>coil</sub><var>C</var><sub>dl</sub><var>s</var>² + <var>R</var><sub>soil</sub><var>C</var><sub>dl</sub><var>s</var> + 1</span></span>
+        </div>
+        <p>The soil itself is the damper. Because <var>ζ</var> scales with <var>R</var><sub>soil</sub>, damping changes by almost four orders of magnitude across the soils the probe must read.</p>
+      </div>
+      <figure>
+        <svg class="circuit" viewBox="0 0 520 300" role="img" aria-labelledby="ck-t"><title id="ck-t">Series loop: 1 V, 1 kHz source, lead inductance 3 microhenry, double-layer capacitance, soil resistance, and a current readout</title>
+          <path class="w" d="M70 210 V250 H450 V210"/><path class="w" d="M70 130 V70 H130"/><path class="w" d="M210 70 H250"/><path class="w" d="M266 70 H316"/><path class="w" d="M396 70 H450 V130"/>
+          <circle class="c" cx="70" cy="170" r="40"/><path class="c" d="M48 170 q11 -22 22 0 t22 0"/>
+          <path class="c" d="M130 70 c0 -22 20 -22 20 0 c0 -22 20 -22 20 0 c0 -22 20 -22 20 0 c0 -22 20 -22 20 0"/>
+          <path class="c" d="M250 46 V94 M266 46 V94"/>
+          <path class="c" d="M316 70 l8 -14 l14 28 l14 -28 l14 28 l14 -28 l10 14 h6"/>
+          <circle class="c" cx="450" cy="170" r="40"/><text x="439" y="177">A</text>
+          <text class="mi" x="146" y="112">L</text><text class="t2" x="158" y="116">coil = 3 µH</text>
+          <text class="mi" x="234" y="128">C</text><text class="t2" x="246" y="132">dl = 10 / 20 µF</text>
+          <text class="mi" x="322" y="112">R</text><text class="t2" x="334" y="116">soil = K/EC</text>
+          <text class="t2" x="24" y="236">1 V, 1 kHz</text>
+          <text class="t2" x="360" y="236">peak current</text>
+          <text class="t2" x="190" y="282">5 Ω to 200 kΩ modeled sweep</text>
+        </svg>
+        <figcaption>Equivalent circuit used in every script and in the Python package. The source is a sine at 1 kHz, chosen to avoid electrode polarization.</figcaption>
+      </figure>
+    </div>
+    <div class="wrap">
+      <div class="model-grid" style="margin-top:clamp(40px,6vw,72px)">
+        <figure>
+          <svg class="chart" id="dyn-chart" viewBox="0 0 640 300" role="img" aria-labelledby="dy-t dy-d"><title id="dy-t">First 3 milliseconds of current at 15 kilohms, optimized cell</title><desc id="dy-d">The 1 kilohertz current reaches its steady amplitude of about 66.7 microamps within the first cycle.</desc></svg>
+          <figcaption>Current at 15 kΩ with the optimized cell, first 3 ms of <code>dynamic_response_data_v2.csv</code> (stiff ODE solution).</figcaption>
+        </figure>
+        <div>
+          <h3>Two time scales, one fast answer</h3>
+          <p>A 0.30 s charging constant sounds slow for a 1 kHz measurement. It is not what the reading waits for. At 1 kHz the capacitor's reactance is |<var>Z</var><sub>C</sub>| = 1/(2π<var>f</var><var>C</var><sub>dl</sub>) ≈ 7.96 Ω, negligible next to 15 kΩ, so the current is set by the soil almost at once.</p>
+          <p>The simulation shows the AC current at steady state in under 0.2 ms, less than one excitation cycle. The slow constant only governs the response to a DC step, which the circuit blocks: the capacitor in series means a DC step current decays to zero.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="filter" aria-labelledby="filter-h">
+    <div class="wrap">
+      <div class="filter-head">
+        <div>
+          <h2 id="filter-h">Filtering a noisy 20 s run</h2>
+          <p class="lede" style="margin:0">We corrupted a 20 s conductivity sequence with 30 dB white noise and an 8%, 0.05 Hz drift, then smoothed it with centered moving averages. The sequence steps every 4 s through 15, 50, 100, 30, and 10 kΩ.</p>
+        </div>
+        <div class="switchrow" role="radiogroup" aria-label="Filter window" id="win">
+          <button type="button" role="radio" data-w="raw" aria-checked="false">Raw</button>
+          <button type="button" role="radio" data-w="short" aria-checked="false">0.5 s</button>
+          <button type="button" role="radio" data-w="long" aria-checked="true">5 s</button>
+        </div>
+      </div>
+      <figure>
+        <svg class="chart" id="comp-chart" viewBox="0 0 1180 420" role="img" aria-labelledby="cc-t cc-d"><title id="cc-t">Estimated soil conductivity over 20 seconds</title><desc id="cc-d">True conductivity steps, the noisy measurement, and the selected filter output. Shaded areas show the filter's error against the true value.</desc></svg>
+        <figcaption>Every 20th of the 20,001 samples in <code>compensation_signals.csv</code> (1 kHz). The 0.5 s trace is recomputed from the archived noisy current with the package's moving average and calibration lookup. Shading marks the error of the selected trace against the true value.</figcaption>
+      </figure>
+      <div class="readline" id="win-read" aria-live="polite"></div>
+      <div class="tablebox">
+        <table>
+          <thead><tr><th scope="col">Metric, S/cm</th><th scope="col" class="n">Raw</th><th scope="col" class="n">0.5 s window</th><th scope="col" class="n col-opt">5 s window</th></tr></thead>
+          <tbody>
+            <tr><td>Full-run RMSE</td><td class="n">3.12 × 10<sup>−7</sup> (6.78%)</td><td class="n">4.68 × 10<sup>−7</sup> (10.17%)</td><td class="n col-opt">1.25 × 10<sup>−6</sup> (27.25%)</td></tr>
+            <tr><td>Full-run max error</td><td class="n">9.77 × 10<sup>−7</sup></td><td class="n">not reported</td><td class="n col-opt">3.65 × 10<sup>−6</sup></td></tr>
+            <tr><td>Noise std, 0 to 1.5 s plateau</td><td class="n">1.87 × 10<sup>−7</sup></td><td class="n">not reported</td><td class="n col-opt">1.95 × 10<sup>−8</sup> (9.6× lower)</td></tr>
+            <tr><td>Noise std, 18.5 to 20 s plateau</td><td class="n">1.82 × 10<sup>−7</sup></td><td class="n">not reported</td><td class="n col-opt">1.83 × 10<sup>−8</sup> (9.9× lower)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="split" style="margin-top:32px">
+        <p><strong>What the 5 s window does well.</strong> On flat stretches, away from steps, it cuts the noise about tenfold. Field soil changes over minutes to hours, so that is the regime it was meant for.</p>
+        <p><strong>Where it fails, and why we report it.</strong> A 5 s window cannot follow 4 s steps, so full-run RMSE rises from 6.78% to 27.25%. The pipeline also estimates the drift without subtracting it, so the residual on flat plateaus is mostly the 0.05 Hz drift. Adaptive filtering or a Kalman estimator would be the next step. The 0.5 s figures beyond RMSE are left out because our recomputation did not match the README to two digits.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="benchmark" aria-labelledby="bench-h">
+    <div class="wrap split">
+      <div>
+        <h2 id="bench-h">Against commercial probes</h2>
+        <p>We scored our optimized design against three datasheets on eight weighted criteria. The Atlas Scientific K 1.0 wins, 9.00 to our 8.75. Our design leads on response time and cost; the Atlas probe leads on accuracy and is a proven product.</p>
+        <p class="note">Our column holds simulated targets, not measured specifications: ±5% FS accuracy and under 100 ms response are design goals that need hardware validation. Commercial values come from the Atlas Scientific, Vernier, and METER Group datasheets cited in the paper.</p>
+      </div>
+      <div class="tablebox" style="margin-top:0">
+        <table>
+          <thead><tr><th scope="col">Criterion</th><th scope="col" class="n">Weight</th><th scope="col" class="n">Atlas K 1.0</th><th scope="col" class="n">Vernier CON-BTA</th><th scope="col" class="n">METER 5TE</th><th scope="col" class="n col-opt">Ours, K 0.1</th></tr></thead>
+          <tbody>
+            <tr><td>Accuracy</td><td class="n">25%</td><td class="n">10</td><td class="n">9</td><td class="n">6</td><td class="n col-opt">8</td></tr>
+            <tr><td>Range coverage</td><td class="n">20%</td><td class="n">10</td><td class="n">6</td><td class="n">7</td><td class="n col-opt">10</td></tr>
+            <tr><td>Response time</td><td class="n">15%</td><td class="n">7</td><td class="n">5</td><td class="n">10</td><td class="n col-opt">10</td></tr>
+            <tr><td>Operating temperature</td><td class="n">10%</td><td class="n">9</td><td class="n">7</td><td class="n">10</td><td class="n col-opt">7</td></tr>
+            <tr><td>Environmental suitability</td><td class="n">10%</td><td class="n">8</td><td class="n">6</td><td class="n">10</td><td class="n col-opt">9</td></tr>
+            <tr><td>Interference immunity</td><td class="n">10%</td><td class="n">9</td><td class="n">8</td><td class="n">7</td><td class="n col-opt">8</td></tr>
+            <tr><td>Cost</td><td class="n">5%</td><td class="n">8</td><td class="n">7</td><td class="n">5</td><td class="n col-opt">10</td></tr>
+            <tr><td>Maintenance</td><td class="n">5%</td><td class="n">9</td><td class="n">8</td><td class="n">9</td><td class="n col-opt">7</td></tr>
+            <tr class="total"><td>Weighted total</td><td class="n">100%</td><td class="n">9.00</td><td class="n">7.05</td><td class="n">7.80</td><td class="n col-opt">8.75</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="scope" aria-labelledby="scope-h">
+    <div class="wrap">
+      <h2 id="scope-h">What ran, and where</h2>
+      <p class="lede">This is a modeling and simulation study. Each result above came from code you can run; none came from a physical probe.</p>
+      <div class="scope">
+        <div>
+          <h3>Ran and reproduced</h3>
+          <ul>
+            <li>Python package <code>src/soil_sensor/</code>: transfer function, stiff BDF integration, static and step analysis, compensation pipeline, and decision matrix, checked by 21 <code>pytest</code> tests against theory and the archived CSVs.</li>
+            <li>All 11 MATLAB scripts run headless in GNU Octave 9.2 through small compatibility shims in <code>matlab/compat/</code>, in CI.</li>
+            <li>The IEEE-format paper builds from LaTeX source in CI.</li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="no">Not done</h3>
+          <ul>
+            <li>No probe was built, and no impedance analyzer or field measurements exist.</li>
+            <li>The Simulink model <code>ec_sensor_model.slx</code> needs desktop Simulink; its loop equation matches the Octave and Python solvers.</li>
+            <li>Commercial values are datasheet figures. The paper puts physical prototyping and 6 to 12 months of soil validation as future work.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="outputs" aria-labelledby="out-h">
+    <div class="wrap">
+      <h2 id="out-h">Original outputs</h2>
+      <p>Four figures exactly as the MATLAB and Octave scripts saved them in <code>matlab/results/figures/</code>, cropped only to remove plot titles.</p>
+      <div class="plates">
+        <figure><img src="assets/plates/bode-baseline-10k.webp" width="560" height="420" loading="lazy" decoding="async" alt="Bode magnitude and phase of the baseline sensor at 10 kilohms: flat magnitude near minus 80 decibels from about 10 hertz up past 1 megahertz, with the 1 kilohertz operating point and the 29 kilohertz natural frequency marked."><figcaption><b>Baseline frequency response, 10 kΩ.</b> Flat from about 10 Hz past the natural frequency; 1 kHz sits in the passband. <code>bode_plot.jpg</code></figcaption></figure>
+        <figure><img src="assets/plates/linearity-fits.webp" width="769" height="420" loading="lazy" decoding="async" alt="Four panels: linear and quadratic fits to current against soil resistance on log axes, and their error curves, labeled 76.838 percent and 73.854883 percent full-scale non-linearity."><figcaption><b>Baseline linearity.</b> Linear and quadratic fits against resistance, 76.8% and 73.9% FSO. <code>linearity_error.jpg</code></figcaption></figure>
+        <figure><img src="assets/plates/ac-current-15k.webp" width="871" height="604" loading="lazy" decoding="async" alt="100 milliseconds of 1 kilohertz current at 15 kilohms with the optimized cell, a steady sine of about plus and minus 0.067 milliamps."><figcaption><b>Optimized cell, 15 kΩ, 100 ms.</b> Steady 1 kHz current near 0.067 mA peak. <code>dynamic_response_v2.png</code>, from <code>performance_analysis_v2.m</code></figcaption></figure>
+        <figure><img src="assets/plates/filter-run-current.webp" width="1465" height="800" loading="lazy" decoding="async" alt="The 20 second filter run in current: noisy red measurement over five plateaus and a blue compensated line that lags each step."><figcaption><b>The filter run in current.</b> Measured (red) and compensated (blue) current over 20 s. <code>current_comparison.png</code>, from <code>noise_compensation_main.m</code></figcaption></figure>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="housing">
+  <div class="foot">
+    <div>
+      <p class="engrave" style="color:var(--on-housing);font-size:1.4rem;margin-bottom:.5em">Credits</p>
+      <p><strong><a href="https://github.com/andrew-abdelmalak">Andrew Khalil</a></strong> (Andrew Abdelmalak), <strong>Daniel George</strong>, <strong>David Louis</strong>, <strong>Samir Sameh</strong>, and <strong>Youssef Youssry</strong>. We built this together in the Department of Mechatronics Engineering, German University in Cairo.</p>
+      <p>Code under the MIT License. Cite with <code>CITATION.cff</code> in the repository.</p>
+    </div>
+    <div class="links">
+      <a class="linkplate" href="https://github.com/andrew-abdelmalak/soil-salinity-ec-sensor">Repository</a>
+      <a class="linkplate" href="pdfjs/web/viewer.html?file=../../docs/Soil_EC_Sensor_Design.pdf">Paper (PDF)</a>
+      <a class="linkplate" href="https://github.com/andrew-abdelmalak/soil-salinity-ec-sensor/tree/main/matlab/results/data">Result data</a>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/data.js"></script>
+<script>
+(function(){
+"use strict";
+var D = window.EC_DATA;
+if(!D) throw new Error("assets/data.js did not load");
+var NS = "http://www.w3.org/2000/svg";
+var L = 3e-6, F = 1e3, V = 1, W = 2*Math.PI*F;
+var DESIGNS = {"1":{K:1.0, C:10e-6, fn:29.06e3}, "0.1":{K:0.1, C:20e-6, fn:20.55e3}};
+var RANGES = [100e-6, 1e-3, 10e-3, 100e-3, 1];
+var EC_MIN = 5e-7, EC_MAX = 0.2; // S/cm: 0.5 uS/cm to 200 mS/cm
+var reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+function Y(R, C){ return W*C/Math.sqrt(Math.pow(1 - W*W*L*C, 2) + Math.pow(W*R*C, 2)); }
+function el(tag, attrs, parent){ var e = document.createElementNS(NS, tag); for(var k in attrs) e.setAttribute(k, attrs[k]); if(parent) parent.appendChild(e); return e; }
+function trim(v, d){ var s = v.toFixed(d); return s; }
+function fmt(v, unit, dig){
+  var pre = [[1e6,"M"],[1e3,"k"],[1,""],[1e-3,"m"],[1e-6,"µ"],[1e-9,"n"]];
+  var a = Math.abs(v);
+  for(var i=0;i<pre.length;i++){ if(a >= pre[i][0]*0.9995 || i === pre.length-1){ var x = v/pre[i][0]; var d = dig != null ? dig : (Math.abs(x) >= 100 ? 1 : 2); return [trim(x,d), pre[i][1]+unit]; } }
+}
+function fmtEC(s){ // S/cm
+  if(s >= 1e-3) return [trim(s*1e3, s*1e3 >= 100 ? 0 : 2), "mS/cm"];
+  return [trim(s*1e6, s*1e6 >= 100 ? 0 : 2), "µS/cm"];
+}
+function niceLabel(v){ return (+v.toPrecision(3)).toString(); }
+
+/* ---------- theme ---------- */
+var root = document.documentElement, themeBtn = document.getElementById("theme");
+function stored(){ try { return localStorage.getItem("ec-theme"); } catch(e){ return null; } }
+function isDark(){ var t = root.getAttribute("data-theme"); return t ? t === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches; }
+function syncTheme(){ themeBtn.setAttribute("aria-pressed", isDark() ? "true" : "false"); }
+var qTheme = (new URLSearchParams(location.search)).get("theme");
+if(qTheme === "light" || qTheme === "dark") root.setAttribute("data-theme", qTheme);
+else if(stored()) root.setAttribute("data-theme", stored());
+syncTheme();
+themeBtn.addEventListener("click", function(){ var t = isDark() ? "light" : "dark"; root.setAttribute("data-theme", t); try { localStorage.setItem("ec-theme", t); } catch(e){} syncTheme(); });
+
+/* ---------- meter ---------- */
+var state = {k:"1", range:0, auto:false, ec:6.6667e-6, preset:"fresh"};
+var dial = document.getElementById("dial"), scales = document.getElementById("scales");
+var CX = 320, CY = 340, A0 = -57, A1 = 57;
+function ang(f){ return (A0 + (A1-A0)*f) * Math.PI/180; }
+function pt(f, r){ var a = ang(f); return [CX + r*Math.sin(a), CY - r*Math.cos(a)]; }
+function arc(f0, f1, r){ var p0 = pt(f0,r), p1 = pt(f1,r); return "M"+p0[0].toFixed(2)+" "+p0[1].toFixed(2)+" A"+r+" "+r+" 0 0 1 "+p1[0].toFixed(2)+" "+p1[1].toFixed(2); }
+function tick(f, r0, r1, cls){ var a = pt(f,r0), b = pt(f,r1); el("line",{x1:a[0],y1:a[1],x2:b[0],y2:b[1],"class":"tick"+(cls?" "+cls:"")}, scales); }
+function label(f, r, txt, cls){ var p = pt(f,r); var t = el("text",{x:p[0].toFixed(1),y:p[1].toFixed(1),"class":"lab"+(cls?" "+cls:"")}, scales); t.textContent = txt; }
+
+function rangeUnits(ifs){ if(ifs >= 1) return [1,"A"]; if(ifs >= 1e-3) return [1e3,"mA"]; return [1e6,"µA"]; }
+function drawScales(){
+  while(scales.firstChild) scales.removeChild(scales.firstChild);
+  var d = DESIGNS[state.k], ifs = RANGES[currentRange()];
+  // current scale (outer)
+  var ru = rangeUnits(ifs);
+  el("path",{d:arc(0,1,268),"class":"scale-line"}, scales);
+  el("path",{d:arc(1,1.045,262),"class":"over"}, scales);
+  for(var i=0;i<=50;i++){ var f=i/50; tick(f,268, i%5===0 ? 284 : 276, i%5===0 ? "major" : ""); }
+  for(var j=0;j<=5;j++){ label(j/5, 298, niceLabel(ifs*ru[0]*j/5)); }
+  // mirror band
+  el("path",{d:arc(0,1,252),fill:"none",stroke:"url(#mirror)","stroke-width":9}, scales);
+  // EC scale (middle), linear: EC = I*K/V
+  var ecfs = ifs*d.K/V;
+  el("path",{d:arc(0,1,226),"class":"scale-line"}, scales);
+  for(var m=0;m<=20;m++){ tick(m/20, 226, m%4===0 ? 238 : 232, m%4===0 ? "major" : ""); }
+  var ecu = ecfs >= 1e-3 ? [1e3,"mS/cm"] : [1e6,"µS/cm"];
+  for(var n=0;n<=5;n++){ label(n/5, 212, niceLabel(ecfs*ecu[0]*n/5), "sm"); }
+  // R scale (inner), hyperbolic: deflection = |Y(R)|V/Ifs
+  el("path",{d:arc(0,1,176),"class":"scale-line"}, scales);
+  var steps = [1,1.2,1.5,2,2.5,3,4,5,6,7,8,10], labels = [1,1.5,2,3,5];
+  label(0.0, 160, "∞", "r");
+  var lastF = -1;
+  for(var e=-1;e<=6;e++){ for(var s=0;s<steps.length-1;s++){
+    var R = steps[s]*Math.pow(10,e); var f2 = Y(R, d.C)*V/ifs;
+    if(f2 <= 0.012 || f2 > 1.0005) continue;
+    var major = labels.indexOf(steps[s]) >= 0;
+    tick(f2, 176, major ? 163 : 169, major ? "major" : "");
+    if(major && (lastF < 0 || Math.abs(f2 - lastF) > 0.07) && f2 > 0.05){ label(f2, 150, R >= 1e3 ? niceLabel(R/1e3)+"k" : niceLabel(R), "r"); lastF = f2; }
+  }}
+  document.getElementById("scale-key").textContent = "Scales, outer to inner: current (" + ru[1] + " peak), soil EC (" + ecu[1] + "), soil resistance (Ω, crowded because current goes as 1/R).";
+}
+function currentRange(){
+  if(!state.auto) return state.range;
+  var d = DESIGNS[state.k], i0 = Y(d.K/state.ec, d.C)*V;
+  for(var i=0;i<RANGES.length;i++) if(i0 <= RANGES[i]) return i;
+  return RANGES.length-1;
+}
+
+var needle = document.getElementById("needle"), ghost = document.getElementById("ghost"), hub = document.getElementById("hub");
+var anim = {cur:null, vel:0, target:0, gcur:null, gvel:0, gtarget:0, raf:0, last:0};
+function setLine(line, f, r){ var p = pt(f, r); line.setAttribute("x2", p[0].toFixed(2)); line.setAttribute("y2", p[1].toFixed(2)); }
+function step(ts){
+  var dt = anim.last ? Math.min(0.032, (ts - anim.last)/1000) : 0.016; anim.last = ts;
+  var wn = 13, z = 1.15, done = true;
+  ["", "g"].forEach(function(p){
+    var c = anim[p+"cur"], v = anim[p+"vel"], t = anim[p+"target"];
+    var acc = wn*wn*(t - c) - 2*z*wn*v; v += acc*dt; c += v*dt;
+    anim[p+"cur"] = c; anim[p+"vel"] = v;
+    if(Math.abs(t-c) > 0.0005 || Math.abs(v) > 0.002) done = false;
+  });
+  setLine(needle, anim.cur, 286); setLine(ghost, anim.gcur, 262);
+  if(done){ anim.raf = 0; anim.last = 0; setLine(needle, anim.target, 286); setLine(ghost, anim.gtarget, 262); return; }
+  anim.raf = requestAnimationFrame(step);
+}
+function moveNeedles(f, g){
+  var cl = function(x){ return Math.max(-0.01, Math.min(1.045, x)); };
+  anim.target = cl(f); anim.gtarget = cl(g);
+  if(anim.cur === null || reduce.matches){ anim.cur = anim.target; anim.gcur = anim.gtarget; anim.vel = anim.gvel = 0; setLine(needle, anim.cur, 286); setLine(ghost, anim.gcur, 262); return; }
+  if(!anim.raf) anim.raf = requestAnimationFrame(step);
+}
+
+var $ = function(id){ return document.getElementById(id); };
+function put(id, pair){ $(id).innerHTML = pair[0] + "<small>" + pair[1] + "</small>"; }
+function update(){
+  var d = DESIGNS[state.k], other = DESIGNS[state.k === "1" ? "0.1" : "1"];
+  var ri = currentRange(), ifs = RANGES[ri];
+  var R = d.K/state.ec, I = Y(R, d.C)*V, Ro = other.K/state.ec, Io = Y(Ro, other.C)*V;
+  var f = I/ifs, g = Io/ifs;
+  drawScales(); moveNeedles(f, g);
+  var opt = state.k === "0.1";
+  needle.setAttribute("stroke", opt ? "var(--opt)" : "var(--ink)");
+  hub.setAttribute("fill", opt ? "var(--opt)" : "var(--base)");
+  ghost.setAttribute("stroke", opt ? "var(--base)" : "var(--opt)");
+  ghost.setAttribute("stroke-dasharray", opt ? "7 6" : "3 5");
+  $("key-a").className = opt ? "" : "b"; $("key-b").className = opt ? "b" : "";
+  $("key-a").style.borderTopColor = opt ? "var(--opt)" : "var(--ink)"; $("key-a").style.borderTopStyle = "solid";
+  $("key-b").style.borderTopColor = opt ? "var(--base)" : "var(--opt)";
+  $("key-a-t").textContent = opt ? "Needle: optimized cell, K 0.1" : "Needle: baseline cell, K 1.0";
+  $("key-b-t").textContent = opt ? "Dashed: baseline cell on the same soil" : "Dotted: optimized cell on the same soil";
+  put("r-i", fmt(I, "A")); $("r-i").className = "big" + (opt ? "" : " base");
+  put("r-r", fmt(R, "Ω")); put("r-ec", fmtEC(state.ec));
+  var z = R/2*Math.sqrt(d.C/L);
+  $("r-z").innerHTML = (z >= 1000 ? Math.round(z).toLocaleString("en-US") : z.toFixed(z >= 100 ? 1 : 2));
+  put("r-t", fmt(R*d.C, "s")); put("r-f", [ (d.fn/1e3).toFixed(2), "kHz" ]);
+  var over = f > 1.0005;
+  $("over").classList.toggle("on", over);
+  var msg = "", warn = false;
+  if(R < 5 || R > 200e3){ msg = "This soil puts " + fmt(R,"Ω").join(" ") + " across the cell, outside the modeled 5 Ω to 200 kΩ sweep."; warn = true; }
+  else if(over){ msg = "Over range. Turn RANGE up to read " + fmt(I,"A").join(" ") + "."; warn = true; }
+  else { var ratio = opt ? I/Io : Io/I; msg = (opt ? "The optimized cell reads " : "The optimized cell would read ") + ratio.toFixed(1) + "× the baseline current on this soil."; }
+  $("status").textContent = msg; $("status").className = "status" + (warn ? " warn" : "");
+  $("prompt").textContent = opt ? "Now turn the soil knob" : "Flip the cell switch to K 0.1";
+  // controls sync
+  Array.prototype.forEach.call($("cell-switch").children, function(b){ b.setAttribute("aria-checked", b.dataset.k === state.k ? "true" : "false"); b.tabIndex = b.dataset.k === state.k ? 0 : -1; });
+  Array.prototype.forEach.call($("range").children, function(b, i){ var on = state.auto ? b.dataset.auto === "1" : (b.dataset.auto !== "1" && +b.dataset.i === state.range); b.setAttribute("aria-checked", on ? "true" : "false"); b.tabIndex = on ? 0 : -1; });
+  var posIdx = state.auto ? 5 : state.range;
+  $("range-knob").style.transform = "rotate(" + (-100 + posIdx*40) + "deg)";
+  var p = (Math.log10(state.ec) - Math.log10(EC_MIN)) / (Math.log10(EC_MAX) - Math.log10(EC_MIN));
+  var sk = $("soil-knob"); sk.setAttribute("aria-valuenow", Math.round(p*1000)); sk.setAttribute("aria-valuetext", fmtEC(state.ec).join(" "));
+  $("soil-ptr").setAttribute("transform", "rotate(" + (-135 + 270*p) + " 42 42)");
+  Array.prototype.forEach.call($("presets").children, function(b){ b.setAttribute("aria-pressed", b.dataset.p === state.preset ? "true" : "false"); });
+}
+
+// range positions
+var rangeEl = $("range");
+RANGES.forEach(function(r, i){ var b = document.createElement("button"); b.type = "button"; b.setAttribute("role","radio"); b.dataset.i = i; b.textContent = r >= 1 ? "1 A" : (r >= 1e-3 ? (r*1e3)+" mA" : (r*1e6)+" µA"); rangeEl.appendChild(b); });
+(function(){ var b = document.createElement("button"); b.type = "button"; b.setAttribute("role","radio"); b.dataset.auto = "1"; b.textContent = "Auto"; rangeEl.appendChild(b); })();
+function radioKeys(group, onPick){
+  group.addEventListener("keydown", function(e){
+    var items = Array.prototype.slice.call(group.children), i = items.indexOf(document.activeElement);
+    if(i < 0) return;
+    var n = {ArrowRight:1, ArrowDown:1, ArrowLeft:-1, ArrowUp:-1}[e.key];
+    if(!n) return; e.preventDefault();
+    var j = (i + n + items.length) % items.length; onPick(items[j]); items[j].focus();
+  });
+}
+function pickRange(b){ if(b.dataset.auto === "1") state.auto = true; else { state.auto = false; state.range = +b.dataset.i; } update(); }
+rangeEl.addEventListener("click", function(e){ var b = e.target.closest("button"); if(b) pickRange(b); });
+radioKeys(rangeEl, pickRange);
+function pickCell(b){ state.k = b.dataset.k; update(); }
+$("cell-switch").addEventListener("click", function(e){ var b = e.target.closest("button"); if(b) pickCell(b); });
+radioKeys($("cell-switch"), pickCell);
+
+// soil presets, from the paper's cases at K 1.0
+var PRESETS = [
+  {p:"fresh", ec:1/150e3, name:"Fresh water", note:"150 kΩ at K 1.0"},
+  {p:"nominal", ec:1/10e3, name:"Nominal soil", note:"10 kΩ at K 1.0"},
+  {p:"saline", ec:1/50, name:"Saline", note:"50 Ω at K 1.0"}
+];
+PRESETS.forEach(function(o){ var b = document.createElement("button"); b.type = "button"; b.dataset.p = o.p; b.innerHTML = "<b>" + o.name + "</b>" + fmtEC(o.ec).join(" ") + ", " + o.note; b.addEventListener("click", function(){ state.ec = o.ec; state.preset = o.p; update(); }); $("presets").appendChild(b); });
+
+// soil knob
+var sk = $("soil-knob"), tg = $("soil-ticks");
+for(var t=0;t<=27;t++){ var a = (-135 + 10*t)*Math.PI/180, r0 = t%9===0 ? 31 : 34; el("line",{x1:42+r0*Math.sin(a),y1:42-r0*Math.cos(a),x2:42+38*Math.sin(a),y2:42-38*Math.cos(a),stroke:"var(--on-housing-2)","stroke-width":t%9===0?2:1}, tg); }
+function setP(p){ p = Math.max(0, Math.min(1, p)); state.ec = Math.pow(10, Math.log10(EC_MIN) + p*(Math.log10(EC_MAX) - Math.log10(EC_MIN))); state.preset = ""; update(); }
+function curP(){ return (Math.log10(state.ec) - Math.log10(EC_MIN)) / (Math.log10(EC_MAX) - Math.log10(EC_MIN)); }
+var dragging = false;
+function fromPointer(e){ var b = sk.getBoundingClientRect(); var dx = e.clientX - (b.left + b.width/2), dy = e.clientY - (b.top + b.height/2); var deg = Math.atan2(dx, -dy)*180/Math.PI; deg = Math.max(-135, Math.min(135, deg)); setP((deg + 135)/270); }
+sk.addEventListener("pointerdown", function(e){ dragging = true; sk.setPointerCapture(e.pointerId); fromPointer(e); sk.focus(); });
+sk.addEventListener("pointermove", function(e){ if(dragging) fromPointer(e); });
+sk.addEventListener("pointerup", function(){ dragging = false; });
+sk.addEventListener("pointercancel", function(){ dragging = false; });
+sk.addEventListener("keydown", function(e){
+  var d = {ArrowRight:0.01, ArrowUp:0.01, ArrowLeft:-0.01, ArrowDown:-0.01, PageUp:0.1, PageDown:-0.1}[e.key];
+  if(e.key === "Home"){ e.preventDefault(); setP(0); return; }
+  if(e.key === "End"){ e.preventDefault(); setP(1); return; }
+  if(d == null) return; e.preventDefault(); setP(curP() + d);
+});
+update();
+
+/* ---------- charts ---------- */
+function frame(svg, box){ return {svg:svg, x0:box[0], y0:box[1], x1:box[2], y1:box[3]}; }
+function linePath(pts){ var s = ""; for(var i=0;i<pts.length;i++){ s += (i ? "L" : "M") + pts[i][0].toFixed(1) + " " + pts[i][1].toFixed(1); } return s; }
+function txt(svg, x, y, s, attrs){ var t = el("text", Object.assign({x:x, y:y}, attrs || {}), svg); t.textContent = s; return t; }
+
+// static chart: current against soil conductivity, from the archived resistance sweeps (EC = K/R)
+(function(){
+  var svg = $("static-chart"), X0 = 64, X1 = 620, Y0 = 30, Y1 = 410, E0 = 5e-7, E1 = 0.2;
+  var lx = function(ec){ return X0 + (Math.log10(ec) - Math.log10(E0))/(Math.log10(E1) - Math.log10(E0))*(X1 - X0); };
+  var ly = function(I){ return Y1 - (Math.log10(I) + 6)/6*(Y1 - Y0); };
+  [1e-6,1e-5,1e-4,1e-3,1e-2,1e-1].forEach(function(ec){ el("line",{x1:lx(ec),x2:lx(ec),y1:Y0,y2:Y1,"class":"grid"}, svg); var l = ec >= 1e-3 ? (ec*1e3)+" mS/cm" : (ec*1e6)+" µS/cm"; txt(svg, lx(ec), Y1+20, l, {"text-anchor":"middle"}); });
+  [1e-6,1e-5,1e-4,1e-3,1e-2,1e-1,1].forEach(function(I){ el("line",{x1:X0,x2:X1,y1:ly(I),y2:ly(I),"class":"grid"}, svg); var l = I >= 1e-3 ? (I*1e3)+" mA" : (I*1e6)+" µA"; if(I === 1) l = "1 A"; txt(svg, X0-8, ly(I)+4, l, {"text-anchor":"end"}); });
+  el("line",{x1:X0,x2:X1,y1:Y1,y2:Y1,"class":"ax"}, svg);
+  txt(svg, X1, Y1+42, "Soil conductivity (log)", {"text-anchor":"end"});
+  var fw = lx(1/150e3);
+  el("line",{x1:fw,x2:fw,y1:Y0,y2:Y1,stroke:"var(--ink)","stroke-width":1.2,"stroke-dasharray":"2 4"}, svg);
+  txt(svg, fw+8, Y1-10, "fresh water, 6.67 µS/cm", {"class":"anno"});
+  el("path",{d:linePath(D.static1.map(function(p){ return [lx(1.0/p[0]), ly(p[1])]; })),"class":"base"}, svg);
+  el("path",{d:linePath(D.static2.map(function(p){ return [lx(0.1/p[0]), ly(p[1])]; })),"class":"opt"}, svg);
+  var b = [fw, ly(6.6667e-6)], o = [fw, ly(6.6667e-5)];
+  el("line",{x1:b[0],y1:b[1]-8,x2:o[0],y2:o[1]+10,stroke:"var(--opt)","stroke-width":2}, svg);
+  el("path",{d:"M"+(o[0]-5)+" "+(o[1]+16)+" L"+o[0]+" "+(o[1]+8)+" L"+(o[0]+5)+" "+(o[1]+16),fill:"none",stroke:"var(--opt)","stroke-width":2}, svg);
+  el("circle",{cx:b[0],cy:b[1],r:6,fill:"var(--plate)",stroke:"var(--base)","stroke-width":2.4}, svg);
+  el("circle",{cx:o[0],cy:o[1],r:6,fill:"var(--opt)"}, svg);
+  txt(svg, b[0]-12, b[1]+5, "K 1.0: 150 kΩ, 6.67 µA", {"class":"anno","text-anchor":"end"});
+  txt(svg, o[0]-12, o[1]+5, "K 0.1: 15 kΩ, 66.67 µA", {"class":"anno o","text-anchor":"end"});
+  txt(svg, b[0]+14, (b[1]+o[1])/2+4, "10×", {"class":"anno o"});
+  txt(svg, lx(2e-3), ly(2e-3)+22, "baseline, K 1.0", {"class":"anno"});
+  txt(svg, lx(1.2e-4), ly(1.2e-3)-14, "optimized, K 0.1", {"class":"anno o"});
+})();
+
+// dynamic chart
+(function(){
+  var svg = $("dyn-chart"), X0 = 56, X1 = 620, Y0 = 18, Y1 = 262;
+  var sx = function(t){ return X0 + t/3*(X1 - X0); }, sy = function(i){ return (Y0+Y1)/2 - i/80*(Y1-Y0)/2; };
+  [-66.67, 0, 66.67].forEach(function(i){ el("line",{x1:X0,x2:X1,y1:sy(i),y2:sy(i),"class":i ? "grid" : "ax"}, svg); txt(svg, X0-8, sy(i)+4, (i > 0 ? "+" : "") + i + " µA", {"text-anchor":"end"}); });
+  [0,1,2,3].forEach(function(t){ txt(svg, sx(t), Y1+22, t + " ms", {"text-anchor":"middle"}); });
+  el("rect",{x:sx(0),y:Y0,width:sx(0.2)-sx(0),height:Y1-Y0,fill:"var(--opt-wash)"}, svg);
+  el("path",{d:linePath(D.dyn.map(function(p){ return [sx(p[0]), sy(p[1])]; })),"class":"opt"}, svg);
+  txt(svg, sx(0.24), Y0+14, "steady within 0.2 ms", {"class":"anno o"});
+})();
+
+// compensation chart
+var comp = D.comp, compSvg = $("comp-chart"), layer;
+var CX0 = 64, CX1 = 1160, CY0 = 16, CY1 = 372;
+var csx = function(t){ return CX0 + t/20*(CX1 - CX0); }, csy = function(v){ return CY1 - v/12*(CY1 - CY0); };
+(function(){
+  [0,2,4,6,8,10,12].forEach(function(v){ el("line",{x1:CX0,x2:CX1,y1:csy(v),y2:csy(v),"class":v ? "grid" : "ax"}, compSvg); txt(compSvg, CX0-8, csy(v)+4, v, {"text-anchor":"end"}); });
+  for(var t=0;t<=20;t+=4){ el("line",{x1:csx(t),x2:csx(t),y1:CY0,y2:CY1,"class":"grid"}, compSvg); txt(compSvg, csx(t), CY1+22, t + " s", {"text-anchor":"middle"}); }
+  txt(compSvg, CX0, CY0-2, "EC, µS/cm", {"text-anchor":"start","class":"ttl"});
+  layer = el("g", {}, compSvg);
+})();
+var WIN = {
+  raw:{key:"raw", rmse:"3.12 × 10⁻⁷ S/cm", pct:"6.78%", noise:"1.87 × 10⁻⁷ S/cm"},
+  short:{key:"short", rmse:"4.68 × 10⁻⁷ S/cm", pct:"10.17%", noise:null},
+  long:{key:"long", rmse:"1.25 × 10⁻⁶ S/cm", pct:"27.25%", noise:"1.95 × 10⁻⁸ S/cm, 9.6× lower"}
+};
+function drawComp(w){
+  while(layer.firstChild) layer.removeChild(layer.firstChild);
+  var n = comp.t.length, sel = comp[w];
+  if(w !== "raw"){
+    var up = [], dn = [];
+    for(var i=0;i<n;i++){ up.push([csx(comp.t[i]), csy(sel[i])]); }
+    for(var j=n-1;j>=0;j--){ dn.push([csx(comp.t[j]), csy(comp.true[j])]); }
+    el("path",{d:linePath(up.concat(dn)) + "Z","class":"err"}, layer);
+  }
+  el("path",{d:linePath(comp.t.map(function(t,i){ return [csx(t), csy(comp.raw[i])]; })),"class":"raw", style: w === "raw" ? "opacity:.9" : ""}, layer);
+  el("path",{d:linePath(comp.t.map(function(t,i){ return [csx(t), csy(comp.true[i])]; })),"class":"truth"}, layer);
+  if(w !== "raw") el("path",{d:linePath(comp.t.map(function(t,i){ return [csx(t), csy(sel[i])]; })),"class":"opt"}, layer);
+  var lab = [["True EC", "truth"], ["Measured (noise + drift)", "raw"]];
+  if(w !== "raw") lab.push([w === "long" ? "5 s window output" : "0.5 s window output", "opt"]);
+  lab.forEach(function(l, k){ var x = CX0 + 10 + k*230, y = CY0 + 16; el("line",{x1:x,x2:x+26,y1:y,y2:y,"class":l[1], style:l[1]==="raw"?"opacity:.9;stroke-width:2":""}, layer); txt(layer, x+34, y+4, l[0]); });
+  var m = WIN[w], h = '<span>Full-run RMSE <b>' + m.pct + '</b> (' + m.rmse + ')</span>';
+  if(m.noise) h += '<span>Plateau noise, 0 to 1.5 s <b>' + m.noise.split(",")[0] + '</b>' + (m.noise.indexOf(",") > 0 ? "," + m.noise.split(",")[1] : "") + '</span>';
+  if(w === "long") h = '<span class="bad">Full-run RMSE <b>' + m.pct + '</b> (' + m.rmse + '), smeared steps</span><span>Plateau noise <b>9.6× lower</b> than raw</span>';
+  $("win-read").innerHTML = h;
+  Array.prototype.forEach.call($("win").children, function(b){ var on = b.dataset.w === w; b.setAttribute("aria-checked", on ? "true" : "false"); b.tabIndex = on ? 0 : -1; });
+}
+function pickWin(b){ drawComp(b.dataset.w); }
+$("win").addEventListener("click", function(e){ var b = e.target.closest("button"); if(b) pickWin(b); });
+radioKeys($("win"), pickWin);
+drawComp("long");
+})();
+</script>
+</body>
+</html>

@@ -4,6 +4,8 @@
 [![Paper Build](https://github.com/andrew-abdelmalak/soil-salinity-ec-sensor/actions/workflows/paper.yml/badge.svg)](https://github.com/andrew-abdelmalak/soil-salinity-ec-sensor/actions/workflows/paper.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
+Project site: https://andrew-abdelmalak.github.io/soil-salinity-ec-sensor/
+
 Analytical series-RLC modeling, geometric cell-constant optimization, and digital signal compensation for an agricultural soil electrical conductivity (EC) sensor. Developed at the German University in Cairo (GUC), accompanied by the compiled IEEE conference manuscript in [docs/Soil_EC_Sensor_Design.pdf](docs/Soil_EC_Sensor_Design.pdf).
 
 ![Series-RLC equivalent circuit and geometric optimization comparison](docs/diagrams/rlc-equivalent-circuit.svg)

@@ -1,7 +1,7 @@
 function run_all()
 % =========================================================================
 % Soil Salinity (EC) Sensor
-% Run all baseline (MS1), optimized (MS2), and compensation (MS3) scripts.
+% Run all baseline, optimized geometry, and compensation scripts.
 % =========================================================================
 
     fprintf('Running full MATLAB/Octave verification suite...\n');
@@ -33,7 +33,7 @@ function run_all()
         run_isolated(script_name);
     end
 
-    % Run MS3 compensation pipeline into a temporary directory unless overridden,
+    % Run compensation pipeline into a temporary directory unless overridden,
     % preserving the archived MATLAB compensation_signals.csv cited in Paper Table IV.
     comp_out_prev = getenv('EC_COMP_OUT_DIR');
     if isempty(comp_out_prev)

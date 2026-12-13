@@ -1,9 +1,9 @@
-MS3 SUMMARY - NOISE AND DRIFT COMPENSATION
+COMPENSATION SUMMARY - NOISE AND DRIFT COMPENSATION
 
 Config: SNR=30 dB, Drift=8.0%, Duration=20.0 s
 
 ===========================================================
-MS3 ERROR ANALYSIS - PERFORMANCE METRICS
+COMPENSATION ERROR ANALYSIS - PERFORMANCE METRICS
 ===========================================================
 Metric                          Raw (Noisy)    Compensated
 -----------------------------------------------------------

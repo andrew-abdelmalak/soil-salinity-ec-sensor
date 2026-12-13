@@ -4,12 +4,12 @@
 % =========================================================================
 clear all; close all; clc;
 
-% Load IMPROVED MS2 parameters
+% Load optimized geometry parameters
 run('setup_parameters_v2.m');
 
 fprintf('\n');
 fprintf('===========================================================\n');
-fprintf('MS2 PERFORMANCE ANALYSIS (IMPROVED SENSOR)\n');
+fprintf('OPTIMIZED PERFORMANCE ANALYSIS (IMPROVED SENSOR)\n');
 fprintf('===========================================================\n');
 
 % Initial conditions
@@ -25,7 +25,7 @@ I_out = Y(:, 2);  % Current response
 % Save dynamic response data
 dynamic_data = [T, I_out];
 writematrix(dynamic_data, 'results/data/dynamic_response_data_v2.csv');
-fprintf('✓ MS2 dynamic response saved\n');
+fprintf('✓ Optimized dynamic response saved\n');
 
 % Theoretical Characterization
 omega_n_rad = sqrt(1 / (L_coil * C_dl));
@@ -47,7 +47,7 @@ Bandwidth_Hz = f_n_Hz / Quality_Factor;
 % Display Results
 fprintf('\n');
 fprintf('===========================================================\n');
-fprintf('MS2 PERFORMANCE CHARACTERIZATION\n');
+fprintf('OPTIMIZED PERFORMANCE CHARACTERIZATION\n');
 fprintf('===========================================================\n');
 fprintf('Excitation Frequency (f_ex):         %.1f kHz\n', f_ex/1000);
 fprintf('Baseline Resistance (R_soil):        %.1f kOhm (IMPROVED)\n', R_soil_baseline/1000);
@@ -76,7 +76,7 @@ end
 % Save static response data
 static_data = [R_sweep', I_sweep'];
 writematrix(static_data, 'results/data/static_response_data_v2.csv');
-fprintf('✓ MS2 static response saved\n');
+fprintf('✓ Optimized static response saved\n');
 
 % Frequency Response Data
 f_start = f_n_Hz / 100;
@@ -95,12 +95,12 @@ mag_dB = 20 * log10(mag_abs);
 % Save frequency response data
 frequency_data = [f_out', mag_abs', mag_dB'];
 writematrix(frequency_data, 'results/data/frequency_response_data_v2.csv');
-fprintf('✓ MS2 frequency response saved\n');
+fprintf('✓ Optimized frequency response saved\n');
 
 % --- Plotting ---
 figure(1);
 plot(T * 1000, I_out * 1000);
-title(['MS2 Dynamic Response @ R_{soil} = ', num2str(R_soil_baseline/1000), ' kΩ']);
+title(['Optimized Dynamic Response @ R_{soil} = ', num2str(R_soil_baseline/1000), ' kΩ']);
 xlabel('Time (ms)');
 ylabel('Output Current (mA)');
 grid on;
@@ -108,7 +108,7 @@ saveas(gcf, 'results/figures/dynamic_response_v2.png');
 
 figure(2);
 loglog(R_sweep, I_sweep);
-title(['MS2 Static Response @ f_{ex} = ', num2str(f_ex/1000), ' kHz']);
+title(['Optimized Static Response @ f_{ex} = ', num2str(f_ex/1000), ' kHz']);
 xlabel('Soil Resistance R_{soil} (Ω)');
 ylabel('Peak Output Current (A)');
 grid on;
@@ -116,7 +116,7 @@ saveas(gcf, 'results/figures/static_response_v2.png');
 
 figure(3);
 semilogx(f_out, mag_dB);
-title(['MS2 Frequency Response @ R_{soil} = ', num2str(R_soil_baseline/1000), ' kΩ']);
+title(['Optimized Frequency Response @ R_{soil} = ', num2str(R_soil_baseline/1000), ' kΩ']);
 xlabel('Frequency (Hz)');
 ylabel('Magnitude (dB)');
 grid on;
@@ -124,5 +124,5 @@ saveas(gcf, 'results/figures/frequency_response_v2.png');
 
 fprintf('\n');
 fprintf('===========================================================\n');
-fprintf('MS2 PERFORMANCE ANALYSIS COMPLETE\n');
+fprintf('OPTIMIZED PERFORMANCE ANALYSIS COMPLETE\n');
 fprintf('===========================================================\n');

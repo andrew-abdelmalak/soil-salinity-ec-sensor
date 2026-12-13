@@ -298,7 +298,7 @@ def test_step_response_analytical_rejects_repeated_poles() -> None:
 def test_cli_main_runs_and_prints_summary(capsys: pytest.CaptureFixture[str]) -> None:
     cli_main()
     out = capsys.readouterr().out
-    assert "Natural frequency (MS1):" in out
+    assert "Natural frequency (baseline):" in out
     assert "Fresh-water R_soil:" in out
     assert "Full-window raw RMSE:" in out
     assert "Atlas Scientific K 1.0" in out

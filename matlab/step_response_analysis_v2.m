@@ -4,16 +4,16 @@
 % =========================================================================
 clear all; close all; clc;
 
-% Load IMPROVED MS2 parameters
+% Load optimized geometry parameters
 run('setup_parameters_v2.m');
 
 fprintf('\n');
 fprintf('===========================================================\n');
-fprintf('MS2 STEP RESPONSE ANALYSIS (IMPROVED SENSOR)\n');
+fprintf('OPTIMIZED STEP RESPONSE ANALYSIS (IMPROVED SENSOR)\n');
 fprintf('===========================================================\n');
 
 % Fresh Water Condition (IMPROVED)
-R_fresh = R_soil_baseline;  % 15 kOhm (was 150 kOhm in MS1)
+R_fresh = R_soil_baseline;  % 15 kOhm (was 150 kOhm in baseline)
 
 % Salty Water Condition
 R_salty = 50;  % 50 Ω (high conductivity - unchanged)
@@ -120,15 +120,15 @@ fprintf('  Peak Time:                   %.3f ms\n', info_salty.PeakTime*1000);
 fprintf('\n');
 
 % Save data
-step_data_fresh_MS2 = [t_fresh, y_fresh];
-step_data_salty_MS2 = [t_salty, y_salty];
+step_data_fresh_opt = [t_fresh, y_fresh];
+step_data_salty_opt = [t_salty, y_salty];
 
-writematrix(step_data_fresh_MS2, 'results/data/step_response_fresh_v2.csv');
-writematrix(step_data_salty_MS2, 'results/data/step_response_salty_v2.csv');
+writematrix(step_data_fresh_opt, 'results/data/step_response_fresh_v2.csv');
+writematrix(step_data_salty_opt, 'results/data/step_response_salty_v2.csv');
 
 % Summary comparison
 summary_data = {
-    'Metric', 'Fresh Water (MS2)', 'Salty Water', 'Units';
+    'Metric', 'Fresh Water (Optimized)', 'Salty Water', 'Units';
     'Resistance', R_fresh, R_salty, 'Ω';
     'Damping Ratio (ζ)', zeta_fresh, zeta_salty, '-';
     'RC Time Constant (τ_RC)', tau_RC_fresh*1000, tau_RC_salty*1000, 'ms';
@@ -139,7 +139,7 @@ summary_data = {
 };
 
 writecell(summary_data, 'results/data/step_response_comparison_v2.csv');
-fprintf('✓ MS2 step response data saved\n');
+fprintf('✓ Optimized step response data saved\n');
 fprintf('\n');
 
 % Plotting
@@ -149,7 +149,7 @@ hold on;
 plot(t_salty*1000, y_salty, 'r-', 'LineWidth', 2);
 yline(info_fresh.SettlingMax * 1.02, 'k--', 'LineWidth', 0.5);
 yline(info_fresh.SettlingMax * 0.98, 'k--', 'LineWidth', 0.5);
-title('MS2 Step Response Comparison (Improved Sensor)');
+title('Optimized Step Response Comparison (Improved Sensor)');
 xlabel('Time (ms)');
 ylabel('Response');
 grid on;
@@ -158,5 +158,5 @@ legend('Fresh Water (15kΩ - IMPROVED)', 'Salty Water (50Ω)', '±2% Band', 'Loc
 saveas(gcf, 'results/figures/step_response_v2.png');
 
 fprintf('===========================================================\n');
-% fprintf('MS2 STEP RESPONSE ANALYSIS COMPLETE\n');
+% fprintf('OPTIMIZED STEP RESPONSE ANALYSIS COMPLETE\n');
 fprintf('===========================================================\n');

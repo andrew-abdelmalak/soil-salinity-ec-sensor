@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 380" width="920" height="380" role="img" aria-labelledby="comp-title comp-desc">
-  <title id="comp-title">Noise and Drift Compensation Signal Processing Chain (MS3)</title>
+  <title id="comp-title">Noise and Drift Compensation Signal Processing Chain</title>
   <desc id="comp-desc">Flow from piecewise-constant EC trajectory through AWGN and 0.05 Hz baseline drift injection, dual centered moving-average windows (N=500 and N=5000), and calibration lookup inversion, showing plateau noise reduction versus step transient smoothing.</desc>
   <defs>
     <style>
@@ -20,7 +20,7 @@
   </defs>
 
   <rect x="2" y="2" width="916" height="376" rx="12" class="bg" />
-  <text x="28" y="34" class="title">Signal Impairment and Dual-Window Moving-Average Pipeline (MS3)</text>
+  <text x="28" y="34" class="title">Signal Impairment and Dual-Window Moving-Average Pipeline</text>
   <text x="28" y="54" class="subtitle">1 kHz sampling (20,001 samples over 20 s) for K_cell = 0.1 cm⁻¹ across 5 EC steps (1.0 to 10.0 µS/cm)</text>
 
   <!-- Step 1: Ground truth -->

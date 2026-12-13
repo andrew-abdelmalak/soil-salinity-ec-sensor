@@ -4,7 +4,7 @@
 [![Paper Build](https://github.com/andrew-abdelmalak/soil-salinity-ec-sensor/actions/workflows/paper.yml/badge.svg)](https://github.com/andrew-abdelmalak/soil-salinity-ec-sensor/actions/workflows/paper.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-Analytical series-RLC modeling, geometric cell-constant optimization, and digital signal compensation for an agricultural soil electrical conductivity (EC) sensor. We developed this study for the ELCT 903 Sensor Technology course at the German University in Cairo (GUC), accompanied by the compiled IEEE conference manuscript in [docs/Soil_EC_Sensor_Design.pdf](docs/Soil_EC_Sensor_Design.pdf).
+Analytical series-RLC modeling, geometric cell-constant optimization, and digital signal compensation for an agricultural soil electrical conductivity (EC) sensor. Developed at the German University in Cairo (GUC), accompanied by the compiled IEEE conference manuscript in [docs/Soil_EC_Sensor_Design.pdf](docs/Soil_EC_Sensor_Design.pdf).
 
 ![Series-RLC equivalent circuit and geometric optimization comparison](docs/diagrams/rlc-equivalent-circuit.svg)
 
@@ -18,9 +18,9 @@ This repository is a simulation, mathematical modeling, and benchmark study. No 
 
 ## Key Engineering Findings
 
-Reducing the electrode cell constant from $K_{cell} = 1.0\;\text{cm}^{-1}$ (Milestone 1 baseline) to $K_{cell} = 0.1\;\text{cm}^{-1}$ (Milestone 2 optimized geometry) reduces fresh-water series resistance tenfold ($150\;\text{k}\Omega$ to $15\;\text{k}\Omega$) while doubling $C_{dl}$ from $10\;\mu\text{F}$ to $20\;\mu\text{F}$:
+Reducing the electrode cell constant from $K_{cell} = 1.0\;\text{cm}^{-1}$ (baseline geometry) to $K_{cell} = 0.1\;\text{cm}^{-1}$ (optimized geometry) reduces fresh-water series resistance tenfold ($150\;\text{k}\Omega$ to $15\;\text{k}\Omega$) while doubling $C_{dl}$ from $10\;\mu\text{F}$ to $20\;\mu\text{F}$:
 
-| Parameter / Metric | Baseline (MS1) | Optimized (MS2) | Change |
+| Parameter / Metric | Baseline ($K=1.0$) | Optimized ($K=0.1$) | Change |
 |---|---:|---:|---:|
 | Cell constant $K_{cell}$ | $1.0\;\text{cm}^{-1}$ | $0.1\;\text{cm}^{-1}$ | $10\times$ lower |
 | Lead inductance $L_{coil}$ | $3\;\mu\text{H}$ | $3\;\mu\text{H}$ | Unchanged |
@@ -43,7 +43,7 @@ At the $1\;\text{kHz}$ operating frequency, capacitive reactance $|Z_C| = 1/(2\p
 
 Static current scales as $I_{peak} \approx V_{peak}/R_{soil}$, producing $76.8\%$ FSO non-linearity against resistance ($73.9\%$ quadratic) while remaining linear with respect to soil conductivity ($\sigma = K_{cell}/R_{soil}$).
 
-## Noise and Drift Compensation (Milestone 3)
+## Noise and Drift Compensation
 
 ![Dual-window moving-average signal processing pipeline](docs/diagrams/compensation-pipeline.svg)
 
@@ -97,15 +97,15 @@ Example output from `uv run python -m soil_sensor`:
 ```text
 Soil Salinity (EC) Sensor - Python Verification Summary
 ================================================================
-Natural frequency (MS1):         29.06 kHz
-Natural frequency (MS2):         20.55 kHz (20.55x f_ex=1 kHz)
-Damping ratio (MS1):             45.64 (50 Ohm) to 136,931 (150 kOhm)
+Natural frequency (baseline):    29.06 kHz
+Natural frequency (optimized):   20.55 kHz (20.55x f_ex=1 kHz)
+Damping ratio (baseline):        45.64 (50 Ohm) to 136,931 (150 kOhm)
 Fresh-water R_soil:              150 kOhm -> 15 kOhm (10x reduction)
 Fresh-water peak current:        6.67 uA -> 66.67 uA (10.0x gain)
 RC double-layer tau_RC:          1.50 s -> 0.30 s (5.0x faster)
 Inductive rise tau_L:            2.00e-11 s -> 2.00e-10 s
-Static non-linearity (MS1):      76.8% FSO (linear), 73.9% FSO (quadratic)
-Stiff BDF ODE peak (MS2, 10 ms): 66.70 uA
+Static non-linearity (baseline): 76.8% FSO (linear), 73.9% FSO (quadratic)
+Stiff BDF ODE peak (10 ms):      66.70 uA
 ```
 
 ### MATLAB / GNU Octave Simulation Suite
@@ -120,7 +120,7 @@ docker run --rm \
   octave-cli --no-gui --quiet run_all.m
 ```
 
-In desktop MATLAB, run `matlab/run_all.m` directly (set `EC_COMP_OUT_DIR=results` before running if you want `noise_compensation_main.m` to overwrite the archived Milestone 3 CSVs).
+In desktop MATLAB, run `matlab/run_all.m` directly (set `EC_COMP_OUT_DIR=results` before running if you want `noise_compensation_main.m` to overwrite the archived compensation CSVs).
 
 ### Build the IEEE Paper PDF
 
@@ -138,7 +138,7 @@ docker run --rm \
 |---|---|
 | [src/soil_sensor/](src/soil_sensor/) | Python analytical model, BDF ODE solver, compensation pipeline, and CLI |
 | [tests/](tests/) | 21 `pytest` checks comparing Python equations against theory and CSV outputs |
-| [matlab/](matlab/) | Baseline (MS1), optimized (MS2), and DSP compensation (MS3) scripts plus `run_all.m` |
+| [matlab/](matlab/) | Baseline, optimized geometry, and DSP compensation scripts plus `run_all.m` |
 | [matlab/compat/](matlab/compat/) | Octave 9.2 compatibility shims for MATLAB Control System and table APIs |
 | [matlab/results/](matlab/results/) | Generated CSV datasets and plotted figures |
 | [paper/](paper/) | IEEE conference manuscript LaTeX source (`IEEEtran`) and figure assets |
@@ -147,7 +147,7 @@ docker run --rm \
 
 ## Authors
 
-Developed by Andrew Abdelmalak (listed on the IEEE paper as Andrew Khalil), Daniel George, David Louis, Samir Sameh, and Youssef Youssry for ELCT 903 Sensor Technology, Department of Mechatronics Engineering, German University in Cairo.
+Developed by Andrew Abdelmalak (listed on the IEEE paper as Andrew Khalil), Daniel George, David Louis, Samir Sameh, and Youssef Youssry, Department of Mechatronics Engineering, German University in Cairo.
 
 ## Citation and License
 

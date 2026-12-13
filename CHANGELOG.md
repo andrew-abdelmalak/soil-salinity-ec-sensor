@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-11-14
+
 ### Added
 - `uv`-managed Python verification package (`src/soil_sensor/`) reproducing MS1, MS2, MS3, and Table VI equations with a 21-test `pytest` suite and CLI report.
 - GNU Octave 9.2.0 compatibility layer (`matlab/compat/`) and `matlab/run_all.m` headless runner covering all 11 `.m` simulation scripts.
@@ -24,3 +26,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 - Initial public release of the three-milestone MATLAB/Simulink design study, generated figures and CSV datasets, and IEEE conference paper source (`paper/Soil_EC_Sensor_Design.tex`).
+
+[Unreleased]: https://github.com/andrew-abdelmalak/soil-salinity-ec-sensor/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/andrew-abdelmalak/soil-salinity-ec-sensor/compare/v1.0.0...v1.1.0
+[1.0.0]: https://github.com/andrew-abdelmalak/soil-salinity-ec-sensor/releases/tag/v1.0.0

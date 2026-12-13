@@ -117,13 +117,13 @@ Soil Resistance Range & $R_{soil}$ & 5\,\si{\ohm}--200\,k\si{\ohm} \\
 
 \section{Baseline Characterization}
 \subsection{Dynamic Response}
-MATLAB simulation of the baseline system at $R_{soil} = 10$\,k\si{\ohm} confirms stable sinusoidal current output at 1\,kHz, as shown in Fig.~\ref{fig:baseline_dynamic}. The system exhibits no overshoot or ringing due to heavy overdamping.
+MATLAB simulation of the baseline system at $R_{soil} = 10$\,k\si{\ohm} confirms stable sinusoidal current output at 1\,kHz, as shown in Fig.~\ref{fig:ms1_dynamic}. The system exhibits no overshoot or ringing due to heavy overdamping.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=\columnwidth]{page4_img1.jpeg}
 \caption{Baseline dynamic response: output current $I(t)$ at $R_{soil} = 10$\,k\si{\ohm} showing stable sinusoidal output at 1\,kHz excitation.}
-\label{fig:baseline_dynamic}
+\label{fig:ms1_dynamic}
 \end{figure}
 
 The natural frequency and damping ratio are:
@@ -136,30 +136,30 @@ f_n = \frac{1}{2\pi\sqrt{L_{coil}C_{dl}}} \approx 29.06\;\text{kHz}
 Since $f_{ex} = 1$\,kHz is well below $f_n$, the sensor operates in the flat passband of the frequency response. However, the damping ratio varies dramatically with soil conditions: $\zeta \approx 45$ for salty water ($R_{soil} = 50$\,\si{\ohm}) to $\zeta \approx 136{,}931$ for fresh water ($R_{soil} = 150$\,k\si{\ohm}).
 
 \subsection{Static Response and Non-Linearity}
-The static calibration curve (Fig.~\ref{fig:baseline_static}) reveals a strong inverse relationship $I \propto 1/R_{soil}$, yielding a non-linearity error of 76.8\% FSO when fitted against a best-fit straight line (Fig.~\ref{fig:baseline_linearity}). The sensitivity is highly non-uniform: adequate in saline conditions but dropping to $I_{peak} \approx 6.67\,\mu$A in fresh water ($R_{soil} = 150$\,k\si{\ohm}), rendering the output indistinguishable from circuit noise.
+The static calibration curve (Fig.~\ref{fig:ms1_static}) reveals a strong inverse relationship $I \propto 1/R_{soil}$, yielding a non-linearity error of 76.8\% FSO when fitted against a best-fit straight line (Fig.~\ref{fig:ms1_linearity}). The sensitivity is highly non-uniform: adequate in saline conditions but dropping to $I_{peak} \approx 6.67\,\mu$A in fresh water ($R_{soil} = 150$\,k\si{\ohm}), rendering the output indistinguishable from circuit noise.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=\columnwidth]{page4_img2.jpeg}
 \caption{Baseline static response: peak output current vs.\ soil resistance on a log-log scale, showing the inverse $I \propto 1/R_{soil}$ relationship.}
-\label{fig:baseline_static}
+\label{fig:ms1_static}
 \end{figure}
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=\columnwidth]{page5_img1.jpeg}
 \caption{Linearity analysis: linear and quadratic fits to the static response with non-linearity errors of 76.8\% and 73.9\% FSO, respectively.}
-\label{fig:baseline_linearity}
+\label{fig:ms1_linearity}
 \end{figure}
 
 \subsection{Frequency Response}
-Fig.~\ref{fig:baseline_bode} presents the Bode plot at $R_{soil} = 10$\,k\si{\ohm}. The magnitude is flat from approximately 10\,Hz to the natural frequency at 29\,kHz, with the $-3$\,dB bandwidth exceeding 1\,MHz. The operating frequency (1\,kHz) falls well within the passband, confirming stable AC operation without resonance effects.
+Fig.~\ref{fig:ms1_bode} presents the Bode plot at $R_{soil} = 10$\,k\si{\ohm}. The magnitude is flat from approximately 10\,Hz to the natural frequency at 29\,kHz, with the $-3$\,dB bandwidth exceeding 1\,MHz. The operating frequency (1\,kHz) falls well within the passband, confirming stable AC operation without resonance effects.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.85\columnwidth]{page5_img2.jpeg}
 \caption{Baseline Bode plot at $R_{soil} = 10$\,k\si{\ohm}: magnitude and phase vs.\ frequency, showing flat response at 1\,kHz and natural resonance at $\approx$29\,kHz.}
-\label{fig:baseline_bode}
+\label{fig:ms1_bode}
 \end{figure}
 
 Table~\ref{tab:baseline_perf} summarizes the baseline performance metrics.
@@ -205,22 +205,22 @@ C_{dl,new} &\approx 2 \times C_{dl,base} = 20\,\mu\text{F} \label{eq:cnew}\\
 The improvement factor is $\tau_{base}/\tau_{new} = 1.5/0.3 = 5$.
 
 \subsection{Simulation Validation}
-Fig.~\ref{fig:optimized_dynamic} shows the optimized dynamic response at $R_{soil} = 15$\,k\si{\ohm}. The sensor achieves AC steady state within $t_s < 0.2$\,ms (well below one period of 1\,kHz excitation) with a stable peak current of $66.67\,\mu$A. In step-current terms, the fast inductive rise time constant is $\tau_L = L_{coil}/R_{soil} = 0.2$\,ns, while the slow double-layer RC charging time constant drops $5\times$ ($\tau_{RC} = 1.5\,\text{s} \rightarrow 0.3\,\text{s}$, 2\% decay time $5.87\,\text{s} \rightarrow 1.17\,\text{s}$). At $f_{ex} = 1$\,kHz, capacitive reactance $|Z_C| = 1/(2\pi f_{ex} C_{dl}) \approx 7.96$\,\si{\ohm} is negligible compared to $R_{soil} = 15$\,k\si{\ohm}, so the resistive response $I(t) \approx V_{peak}\sin(2\pi f_{ex}t)/R_{soil}$ dominates and AC settling occurs in under one cycle.
+Fig.~\ref{fig:ms2_dynamic} shows the optimized dynamic response at $R_{soil} = 15$\,k\si{\ohm}. The sensor achieves AC steady state within $t_s < 0.2$\,ms (well below one period of 1\,kHz excitation) with a stable peak current of $66.67\,\mu$A. In step-current terms, the fast inductive rise time constant is $\tau_L = L_{coil}/R_{soil} = 0.2$\,ns, while the slow double-layer RC charging time constant drops $5\times$ ($\tau_{RC} = 1.5\,\text{s} \rightarrow 0.3\,\text{s}$, 2\% decay time $5.87\,\text{s} \rightarrow 1.17\,\text{s}$). At $f_{ex} = 1$\,kHz, capacitive reactance $|Z_C| = 1/(2\pi f_{ex} C_{dl}) \approx 7.96$\,\si{\ohm} is negligible compared to $R_{soil} = 15$\,k\si{\ohm}, so the resistive response $I(t) \approx V_{peak}\sin(2\pi f_{ex}t)/R_{soil}$ dominates and AC settling occurs in under one cycle.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=\columnwidth]{page13_img1.jpeg}
 \caption{Optimized dynamic response at $R_{soil} = 15$\,k\si{\ohm}: fast settling ($<$0.2\,ms) and stable 1\,kHz sinusoidal output with peak amplitude $\approx$67\,$\mu$A.}
-\label{fig:optimized_dynamic}
+\label{fig:ms2_dynamic}
 \end{figure}
 
-The optimized static calibration (Fig.~\ref{fig:optimized_static}) confirms a wide dynamic range spanning more than four decades of resistance (5\,\si{\ohm} to 200\,k\si{\ohm}), with the fresh-water current elevated to $66.7\,\mu$A---a 10$\times$ improvement providing adequate SNR for practical measurement.
+The optimized static calibration (Fig.~\ref{fig:ms2_static}) confirms a wide dynamic range spanning more than four decades of resistance (5\,\si{\ohm} to 200\,k\si{\ohm}), with the fresh-water current elevated to $66.7\,\mu$A---a 10$\times$ improvement providing adequate SNR for practical measurement.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=\columnwidth]{page13_img2.jpeg}
 \caption{Optimized static calibration: peak output current vs.\ soil resistance over four decades, showing 10$\times$ improved sensitivity at the fresh-water operating point.}
-\label{fig:optimized_static}
+\label{fig:ms2_static}
 \end{figure}
 
 Table~\ref{tab:optimization} compares baseline and optimized performance.
@@ -269,30 +269,30 @@ I_{filt}[k] = \frac{1}{N_{noise}} \sum_{i} I_{meas}[i]
 The filtered current is converted to EC (in S/cm for $K_{cell} = 0.1\,\text{cm}^{-1}$, spanning $1.0$ to $10.0\,\mu$S/cm) via a calibration lookup table constructed from 500 logarithmically-spaced $R_{soil}$ values.
 
 \subsection{Results and Trade-off Analysis}
-Fig.~\ref{fig:comp_error} shows the EC estimation error over the 20\,s trajectory. Away from step boundaries where the centered 5\,s window does not cross transitions ($t \in [0, 1.5]$\,s and $t \in [18.5, 20.0]$\,s), high-frequency noise standard deviation drops $9.6\times$ ($1.87 \times 10^{-7}$ to $1.95 \times 10^{-8}$\,S/cm) and $9.9\times$ ($1.82 \times 10^{-7}$ to $1.83 \times 10^{-8}$\,S/cm), reducing plateau RMSE from $2.05 \times 10^{-7}$ to $1.75 \times 10^{-7}$\,S/cm ($2.02 \times 10^{-7}$ to $1.73 \times 10^{-7}$\,S/cm at the end), with residual error dominated by unremoved 0.05\,Hz drift. Conversely, across the full 20\,s sequence, the 5\,s window introduces triangular transient errors at each 4\,s step transition.
+Fig.~\ref{fig:ms3_error} shows the EC estimation error over the 20\,s trajectory. Away from step boundaries where the centered 5\,s window does not cross transitions ($t \in [0, 1.5]$\,s and $t \in [18.5, 20.0]$\,s), high-frequency noise standard deviation drops $9.6\times$ ($1.87 \times 10^{-7}$ to $1.95 \times 10^{-8}$\,S/cm) and $9.9\times$ ($1.82 \times 10^{-7}$ to $1.83 \times 10^{-8}$\,S/cm), reducing plateau RMSE from $2.05 \times 10^{-7}$ to $1.75 \times 10^{-7}$\,S/cm ($2.02 \times 10^{-7}$ to $1.73 \times 10^{-7}$\,S/cm at the end), with residual error dominated by unremoved 0.05\,Hz drift. Conversely, across the full 20\,s sequence, the 5\,s window introduces triangular transient errors at each 4\,s step transition.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=\columnwidth]{page19_img1.jpeg}
 \caption{EC estimation error: raw error (red) shows random noise fluctuations; compensated error (blue) exhibits large triangular peaks at step transitions due to filter over-smoothing.}
-\label{fig:comp_error}
+\label{fig:ms3_error}
 \end{figure}
 
-Fig.~\ref{fig:comp_current} illustrates the current-domain signal processing chain. The compensated signal tracks the low-frequency envelope but lags behind abrupt steps, confirming the fundamental noise--bandwidth trade-off.
+Fig.~\ref{fig:ms3_current} illustrates the current-domain signal processing chain. The compensated signal tracks the low-frequency envelope but lags behind abrupt steps, confirming the fundamental noise--bandwidth trade-off.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=\columnwidth]{page19_img2.jpeg}
 \caption{Current signal comparison: true (black), measured with noise and drift (red), and compensated (blue). The filter smooths noise but cannot follow rapid EC transitions.}
-\label{fig:comp_current}
+\label{fig:ms3_current}
 \end{figure}
 
-Table~\ref{tab:comp_metrics} quantifies the full-trajectory compensation performance. The raw measurement achieves 6.78\% RMSE ($10.17\%$ with the $N = 500$ stage alone), while the 5\,s window increases full-sequence RMSE to 27.25\% due to step over-smoothing---a result specific to the artificially fast 4\,s step trajectory. For slowly varying field soil EC (minutes to hours), active drift subtraction or adaptive filtering is still needed to remove slow baseline bias.
+Table~\ref{tab:ms3_metrics} quantifies the full-trajectory compensation performance. The raw measurement achieves 6.78\% RMSE ($10.17\%$ with the $N = 500$ stage alone), while the 5\,s window increases full-sequence RMSE to 27.25\% due to step over-smoothing---a result specific to the artificially fast 4\,s step trajectory. For slowly varying field soil EC (minutes to hours), active drift subtraction or adaptive filtering is still needed to remove slow baseline bias.
 
 \begin{table}[H]
 \centering
 \caption{Full-Trajectory Noise Compensation Metrics (S/cm)}
-\label{tab:comp_metrics}
+\label{tab:ms3_metrics}
 \begin{tabular}{lll}
 \toprule
 \textbf{Metric} & \textbf{Raw} & \textbf{Compensated} \\

@@ -21,6 +21,11 @@ dev = [
 charts = [
     "matplotlib>=3.10,<4",
 ]
+search = [
+    "huggingface-hub>=1.33.0,<2",
+    "onnxruntime>=1.32.0,<2",
+    "tokenizers>=0.23.3,<1",
+]
 
 [build-system]
 requires = ["hatchling>=1.25,<2"]

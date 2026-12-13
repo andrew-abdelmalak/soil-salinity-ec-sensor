@@ -77,18 +77,18 @@
   <line x1="280" y1="273" x2="304" y2="273" class="wire" />
   <line x1="286" y1="280" x2="298" y2="280" class="wire" />
 
-  <!-- Right comparison box: MS1 vs MS2 -->
+  <!-- Right comparison box: Baseline vs Optimized -->
   <rect x="582" y="72" width="314" height="236" rx="8" class="panel" />
-  <text x="598" y="96" class="hdr">Geometric Optimization (MS1 → MS2)</text>
+  <text x="598" y="96" class="hdr">Geometric Optimization</text>
 
-  <text x="598" y="126" class="lbl">Baseline (MS1): K_cell = 1.0 cm⁻¹</text>
+  <text x="598" y="126" class="lbl">Baseline: K_cell = 1.0 cm⁻¹</text>
   <text x="598" y="146" class="note">• f_n = 29.06 kHz, ζ = 45.6 – 136,931</text>
   <text x="598" y="164" class="note">• R_fresh = 150 kΩ → I_peak = 6.67 µA</text>
   <text x="598" y="182" class="note">• τ_RC = 1.50 s (5.87 s 2% step decay)</text>
 
   <line x1="598" y1="196" x2="880" y2="196" stroke="#e2e8f0" stroke-width="1.2" />
 
-  <text x="598" y="220" class="lbl" style="fill:#0f766e;">Optimized (MS2): K_cell = 0.1 cm⁻¹</text>
+  <text x="598" y="220" class="lbl" style="fill:#0f766e;">Optimized: K_cell = 0.1 cm⁻¹</text>
   <text x="598" y="240" class="note">• f_n = 20.55 kHz (20.5× above 1 kHz f_ex)</text>
   <text x="598" y="258" class="note">• R_fresh = 15 kΩ → I_peak = 66.67 µA (10×)</text>
   <text x="598" y="276" class="note">• τ_RC = 0.30 s (5× faster; 1.17 s decay)</text>

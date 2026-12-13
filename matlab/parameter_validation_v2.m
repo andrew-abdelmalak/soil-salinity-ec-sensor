@@ -4,12 +4,12 @@
 % =========================================================================
 clear all; close all; clc;
 
-% Load IMPROVED MS2 parameters
+% Load optimized geometry parameters
 run('setup_parameters_v2.m');
 
 fprintf('\n');
 fprintf('===========================================================\n');
-fprintf('MS2 PARAMETER VALIDATION (IMPROVED SENSOR)\n');
+fprintf('OPTIMIZED PARAMETER VALIDATION (IMPROVED SENSOR)\n');
 fprintf('===========================================================\n');
 
 fprintf('\nFINAL PARAMETER VALUES:\n');
@@ -72,9 +72,9 @@ fprintf('  Natural Frequency (f_n):            %.2f Hz\n', f_n_direct);
 fprintf('  Frequency Ratio (f_ex/f_n):         %.6f\n', freq_ratio);
 fprintf('\n');
 
-% Export MS2 validation report
+% Export optimized validation report
 report_data = {
-    'MS2 PARAMETER VALIDATION REPORT', '', '';
+    'OPTIMIZED PARAMETER VALIDATION REPORT', '', '';
     'Generated:', datestr(now), '';
     '', '', '';
     'IMPROVED PARAMETER VALUES', '', '';
@@ -93,12 +93,12 @@ report_data = {
     'Damping Type', damping_type, '';
     'Frequency Ratio', freq_ratio, '-';
     '', '', '';
-    'VALIDATION STATUS', 'PASSED - MS2 IMPROVED', '✓';
+    'VALIDATION STATUS', 'PASSED - OPTIMIZED', '✓';
 };
 
 writecell(report_data, 'results/data/parameter_validation_v2.csv');
-fprintf('✓ MS2 validation report saved to Data/parameter_validation_v2.csv\n');
+fprintf('✓ Optimized validation report saved to Data/parameter_validation_v2.csv\n');
 fprintf('\n');
 fprintf('===========================================================\n');
-fprintf('MS2 PARAMETER VALIDATION COMPLETE\n');
+fprintf('OPTIMIZED PARAMETER VALIDATION COMPLETE\n');
 fprintf('===========================================================\n');

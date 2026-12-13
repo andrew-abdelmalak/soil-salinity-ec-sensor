@@ -21,8 +21,8 @@
       .footer { font: 500 18px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #94a3b8; }
       .grid-line { stroke: rgba(148, 163, 184, 0.14); stroke-width: 1; }
       .axis { stroke: rgba(148, 163, 184, 0.45); stroke-width: 1.8; fill: none; }
-      .curve-ms1 { stroke: #94a3b8; stroke-width: 3; stroke-dasharray: 8 6; fill: none; }
-      .curve-ms2 { stroke: url(#accent-grad); stroke-width: 4.5; fill: none; }
+      .curve-base { stroke: #94a3b8; stroke-width: 3; stroke-dasharray: 8 6; fill: none; }
+      .curve-opt { stroke: url(#accent-grad); stroke-width: 4.5; fill: none; }
       .plot-lbl { font: 600 15px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #cbd5e1; }
     </style>
   </defs>
@@ -45,23 +45,23 @@
     <text x="45" y="34" class="plot-lbl">Fresh-Water Admittance Gain |H(jf)|</text>
     <text x="278" y="335" class="plot-lbl">log10(f)</text>
 
-    <!-- Baseline MS1 bandpass plateau (lower) -->
-    <path d="M 48 298 C 95 292, 120 264, 155 256 L 345 256 C 378 258, 396 276, 412 292" class="curve-ms1" />
-    <!-- Optimized MS2 bandpass plateau (10x higher) -->
-    <path d="M 48 292 C 88 264, 110 130, 148 112 L 348 112 C 380 116, 398 166, 412 232" class="curve-ms2" />
+    <!-- Baseline bandpass plateau (lower) -->
+    <path d="M 48 298 C 95 292, 120 264, 155 256 L 345 256 C 378 258, 396 276, 412 292" class="curve-base" />
+    <!-- Optimized bandpass plateau (10x higher) -->
+    <path d="M 48 292 C 88 264, 110 130, 148 112 L 348 112 C 380 116, 398 166, 412 232" class="curve-opt" />
 
     <!-- Operating point marker at f_ex = 1 kHz -->
     <line x1="220" y1="55" x2="220" y2="310" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="4 4" />
     <circle cx="220" cy="112" r="6" fill="#fbbf24" />
     <circle cx="220" cy="256" r="5" fill="#94a3b8" />
     <text x="232" y="96" class="plot-lbl" style="fill:#fbbf24;">1 kHz: 66.67 µA</text>
-    <text x="232" y="244" class="plot-lbl">MS1: 6.67 µA</text>
+    <text x="232" y="244" class="plot-lbl">Base: 6.67 µA</text>
 
     <!-- Legend -->
-    <line x1="45" y1="362" x2="78" y2="362" class="curve-ms2" />
-    <text x="88" y="367" class="plot-lbl">MS2 (K = 0.1 cm⁻¹)</text>
-    <line x1="275" y1="362" x2="308" y2="362" class="curve-ms1" />
-    <text x="318" y="367" class="plot-lbl">MS1 (K = 1.0)</text>
+    <line x1="45" y1="362" x2="78" y2="362" class="curve-opt" />
+    <text x="88" y="367" class="plot-lbl">Opt (K = 0.1 cm⁻¹)</text>
+    <line x1="275" y1="362" x2="308" y2="362" class="curve-base" />
+    <text x="318" y="367" class="plot-lbl">Base (K = 1.0)</text>
   </g>
 
   <!-- Left copy -->

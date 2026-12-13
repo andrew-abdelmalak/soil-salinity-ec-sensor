@@ -28,7 +28,7 @@ def _repo_root() -> Path:
 
 
 def main() -> None:
-    """Print verified MS1 vs. MS2 physics, compensation, and benchmark summary."""
+    """Print verified baseline vs. optimized physics, compensation, and benchmark summary."""
     _, fn_base = natural_frequency_hz(BASELINE_PARAMS)
     _, fn_opt = natural_frequency_hz(OPTIMIZED_PARAMS)
 
@@ -69,12 +69,12 @@ def main() -> None:
 
     print("Soil Salinity (EC) Sensor - Python Verification Summary")
     print("=" * 64)
-    print(f"Natural frequency (MS1):         {fn_base / 1e3:.2f} kHz")
+    print(f"Natural frequency (baseline):    {fn_base / 1e3:.2f} kHz")
     print(
-        f"Natural frequency (MS2):         {fn_opt / 1e3:.2f} kHz ({fn_opt / 1e3:.2f}x f_ex=1 kHz)"
+        f"Natural frequency (optimized):   {fn_opt / 1e3:.2f} kHz ({fn_opt / 1e3:.2f}x f_ex=1 kHz)"
     )
     print(
-        f"Damping ratio (MS1):             {zeta_salty_base:.2f} (50 Ohm) "
+        f"Damping ratio (baseline):        {zeta_salty_base:.2f} (50 Ohm) "
         f"to {zeta_fresh_base:,.0f} (150 kOhm)"
     )
     print(
@@ -91,10 +91,10 @@ def main() -> None:
     )
     print(f"Inductive rise tau_L:            {tau_l_base:.2e} s -> {tau_l_opt:.2e} s")
     print(
-        f"Static non-linearity (MS1):      {lin1.nonlinearity_pct_fso:.1f}% FSO (linear), "
+        f"Static non-linearity (baseline): {lin1.nonlinearity_pct_fso:.1f}% FSO (linear), "
         f"{lin2.nonlinearity_pct_fso:.1f}% FSO (quadratic)"
     )
-    print(f"Stiff BDF ODE peak (MS2, 10 ms): {np.max(np.abs(i_ode_opt)) * 1e6:.2f} uA")
+    print(f"Stiff BDF ODE peak (10 ms):      {np.max(np.abs(i_ode_opt)) * 1e6:.2f} uA")
 
     comp_csv = _repo_root() / "matlab" / "results" / "data" / "compensation_signals.csv"
     if comp_csv.exists():
@@ -104,7 +104,7 @@ def main() -> None:
         e_ratio = summary.edge_end_std_raw / summary.edge_end_std_comp
         print("-" * 64)
         print(
-            f"Archived MS3 trajectory ({summary.samples} samples, "
+            f"Archived compensation trajectory ({summary.samples} samples, "
             f"movmean diff {summary.max_movmean_diff_a:.2e} A):"
         )
         print(f"  Full-window raw RMSE:          {m.rmse_raw:.2e} S/cm ({m.rmse_raw_pct:.2f}%)")

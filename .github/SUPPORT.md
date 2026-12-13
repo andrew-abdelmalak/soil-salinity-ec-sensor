@@ -9,4 +9,4 @@ For questions about the series-RLC model, Octave compatibility shims, Python ver
 
 ## Scope Limits
 
-This repository is an academic course simulation and verification project for the ELCT 903 Sensor Technology course at the German University in Cairo. No physical sensor hardware is distributed or supported here.
+This repository is an academic simulation and verification project developed at the German University in Cairo. No physical sensor hardware is distributed or supported here.

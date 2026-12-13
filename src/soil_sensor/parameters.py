@@ -23,7 +23,7 @@ class SensorParameters:
 
 
 BASELINE_PARAMS = SensorParameters(
-    name="Baseline (MS1)",
+    name="Baseline (K=1.0)",
     cell_constant_cm_inv=1.0,
     lead_inductance_h=3e-6,
     double_layer_capacitance_f=10e-6,
@@ -36,7 +36,7 @@ BASELINE_PARAMS = SensorParameters(
 )
 
 OPTIMIZED_PARAMS = SensorParameters(
-    name="Optimized (MS2)",
+    name="Optimized (K=0.1)",
     cell_constant_cm_inv=0.1,
     lead_inductance_h=3e-6,
     double_layer_capacitance_f=20e-6,

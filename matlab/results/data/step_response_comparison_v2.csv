@@ -1,4 +1,4 @@
-Metric,Fresh Water (MS2),Salty Water,Units
+Metric,Fresh Water (Optimized),Salty Water,Units
 Resistance,15000,50,Ω
 Damping Ratio (ζ),19364.9167310371,64.5497224367903,-
 RC Time Constant (τ_RC),300,1,ms

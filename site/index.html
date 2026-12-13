@@ -273,6 +273,26 @@ td.col-opt{font-weight:700}
 .data-fallback table{font-size:.86rem}
 .data-fallback th,.data-fallback td{padding:6px 10px 6px 0}
 
+/* ---------- ask the paper ---------- */
+.ask-box{max-width:78ch;margin-top:20px}
+.ask-label{display:block;font:700 1rem var(--display);letter-spacing:.05em;text-transform:uppercase;color:var(--ink-2);margin-bottom:8px}
+.ask-row{display:flex;gap:10px;flex-wrap:wrap;align-items:stretch}
+.ask-row input{flex:1 1 240px;min-width:0;min-height:44px;padding:10px 12px;border:1px solid var(--ink);border-radius:4px;background:var(--plate);color:var(--ink);font:400 1rem/1.4 var(--body)}
+.ask-row input::placeholder{color:var(--ink-2)}
+.ask-submit{appearance:none;border:1px solid var(--ink);border-radius:4px;background:var(--ink);color:var(--plate);font:700 1.05rem var(--display);letter-spacing:.04em;text-transform:uppercase;padding:10px 20px;min-height:44px;cursor:pointer;white-space:nowrap}
+.ask-submit:hover{background:var(--opt);border-color:var(--opt);color:#16110a}
+.ask-try{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}
+.ask-try span{font:700 .92rem var(--display);letter-spacing:.05em;text-transform:uppercase;color:var(--ink-2)}
+.ask-try button{appearance:none;border:1px solid var(--rule);border-radius:3px;background:var(--ground);color:var(--ink);font:400 .88rem/1.3 var(--body);padding:7px 11px;min-height:36px;cursor:pointer;text-align:left}
+.ask-try button:hover{border-color:var(--opt);color:var(--opt-text)}
+.ask-status{min-height:1.5em;margin:16px 0 0;font-size:.92rem;color:var(--ink-2)}
+.ask-results{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:14px}
+.ask-results li{border:1px solid var(--rule);border-top:2px solid var(--ink);border-radius:3px;background:var(--ground);padding:14px 16px}
+.ask-where{font:700 .95rem/1.2 var(--display);letter-spacing:.04em;text-transform:uppercase;color:var(--opt-text);margin:0 0 6px}
+.ask-text{font-size:.96rem;line-height:1.55;color:var(--ink);margin:0 0 10px;max-width:72ch}
+.ask-link{display:inline-block;font:700 .95rem var(--display);letter-spacing:.04em;text-transform:uppercase;color:var(--sig)}
+.ask-quality{margin-top:16px}
+
 footer.housing{margin-top:clamp(64px,9vw,128px);padding:clamp(32px,5vw,56px) var(--gutter) calc(clamp(28px,4vw,44px) + env(safe-area-inset-bottom,0px))}
 .foot{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:28px 48px}
 .foot p{color:var(--on-housing-2);max-width:60ch}
@@ -309,6 +329,7 @@ footer.housing{margin-top:clamp(64px,9vw,128px);padding:clamp(32px,5vw,56px) var
   .controls{grid-template-columns:1fr}
   .lever button{min-width:0}
   .topbar .linkplate.paper{display:none}
+  .ask-submit{width:100%}
 }
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
@@ -323,7 +344,7 @@ footer.housing{margin-top:clamp(64px,9vw,128px);padding:clamp(32px,5vw,56px) var
   <div class="topbar">
     <a class="mark" href="#top" id="top">Soil EC sensor <span>/ series RLC</span></a>
     <nav class="nav" aria-label="Sections">
-      <a href="#cell">Cell</a><a href="#model">Model</a><a href="#filter">Filter</a><a href="#benchmark">Benchmark</a><a href="#scope">Scope</a>
+      <a href="#cell">Cell</a><a href="#model">Model</a><a href="#filter">Filter</a><a href="#benchmark">Benchmark</a><a href="#scope">Scope</a><a href="#ask">Ask</a>
     </nav>
     <button class="theme-btn" id="theme" type="button" aria-pressed="false"><span class="sw" aria-hidden="true"></span>Dark</button>
     <a class="linkplate" href="https://github.com/andrew-abdelmalak/soil-salinity-ec-sensor"><svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>Repository</a>
@@ -699,6 +720,31 @@ footer.housing{margin-top:clamp(64px,9vw,128px);padding:clamp(32px,5vw,56px) var
             <div class="tablebox"><table id="compi-table"><thead><tr><th scope="col">Time (s)</th><th scope="col" class="n">True (mA)</th><th scope="col" class="n">Measured (mA)</th><th scope="col" class="n">20 ms noise band (mA)</th><th scope="col" class="n">Compensated (mA)</th></tr></thead><tbody></tbody></table></div>
           </details>
         </figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="ask" aria-labelledby="ask-h">
+    <div class="wrap">
+      <h2 id="ask-h">Ask the paper</h2>
+      <p class="lede">Search the 6-page IEEE paper in your browser. It returns the three passages closest in meaning to your question, links directly to their pages in the PDF, and never generates an answer of its own.</p>
+      <div class="ask-box">
+        <form class="ask-form" id="ask-form" role="search">
+          <label class="ask-label" for="ask-input">Your question</label>
+          <div class="ask-row">
+            <input id="ask-input" type="search" placeholder="Why did the 5 s filter raise full-run RMSE?" autocomplete="off" enterkeyhint="search" maxlength="200" required>
+            <button type="submit" class="ask-submit">Search</button>
+          </div>
+        </form>
+        <div class="ask-try">
+          <span>Try</span>
+          <button type="button" data-ask>Why does reducing the cell constant improve speed?</button>
+          <button type="button" data-ask>Why did the 5 s filter raise full-run RMSE?</button>
+          <button type="button" data-ask>Which commercial sensor scored highest?</button>
+        </div>
+        <p class="ask-status" id="ask-status" role="status" aria-live="polite"></p>
+        <ol class="ask-results" id="ask-results" aria-label="Matching passages"></ol>
+        <p class="ask-quality note" id="ask-quality">Tested on 16 paper questions: 14 of 16 answered in the top three (hit@3 = 0.875).</p>
       </div>
     </div>
   </section>
@@ -1439,5 +1485,6 @@ function bindChartNav(opts){
 })();
 })();
 </script>
+<script type="module" src="ask.js"></script>
 </body>
 </html>

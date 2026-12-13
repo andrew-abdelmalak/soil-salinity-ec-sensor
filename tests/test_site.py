@@ -116,3 +116,36 @@ def test_site_chart_data_files_exist_and_parse() -> None:
     assert len(plates["lin"]["r"]) == 100
     assert len(plates["dyn100"]["t"]) == 1277
     assert len(plates["compI"]["comp"]) == len(core["comp"]["t"])
+
+
+def test_ask_the_paper_assets_and_markup() -> None:
+    html = INDEX_HTML.read_text(encoding="utf-8")
+    assert 'href="#ask"' in html
+    assert 'id="ask"' in html
+    assert 'id="ask-form"' in html
+    assert 'id="ask-input"' in html
+    assert 'id="ask-status"' in html
+    assert 'id="ask-results"' in html
+
+    ask_js = (SITE_DIR / "ask.js").read_text(encoding="utf-8")
+    assert "\u2014" not in ask_js, "Found em dash (U+2014) in site/ask.js"
+    assert "cdn.jsdelivr.net" not in ask_js
+    assert "unpkg.com" not in ask_js
+    assert "./vendor/transformers/transformers.min.js" in ask_js
+
+    index_raw = (SITE_DIR / "search-index.json").read_text(encoding="utf-8")
+    assert "\u2014" not in index_raw, "Found em dash (U+2014) in site/search-index.json"
+    index = json.loads(index_raw)
+    assert index["model"] == "Xenova/all-MiniLM-L6-v2"
+    assert index["dtype"] == "q8"
+    assert len(index["passages"]) > 0
+
+    vendor = json.loads((REPO_ROOT / "scripts" / "vendor.json").read_text(encoding="utf-8"))
+    paths = {entry["path"] for entry in vendor["files"]}
+    assert {
+        "transformers/transformers.min.js",
+        "ort/ort-wasm-simd-threaded.asyncify.mjs",
+        "ort/ort-wasm-simd-threaded.asyncify.wasm",
+    } <= paths
+    for entry in vendor["files"]:
+        assert re.fullmatch(r"[0-9a-f]{64}", entry["sha256"]), f"Bad sha256 for {entry['path']}"

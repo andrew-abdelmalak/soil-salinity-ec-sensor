@@ -1,0 +1,28 @@
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.95\columnwidth,
+  height=0.52\columnwidth,
+  xmin=0, xmax=20,
+  ymin=-4, ymax=4,
+  grid=major,
+  grid style={gray!25},
+  tick label style={font=\scriptsize},
+  label style={font=\scriptsize},
+  title style={font=\scriptsize, yshift=-0.8ex},
+  legend style={font=\tiny, inner sep=1.5pt, row sep=-1pt, draw=gray!50, fill=white, fill opacity=0.9, text opacity=1, cells={anchor=west}},
+  legend pos=south west,
+  title={EC Estimation Error Analysis},
+  xlabel={Time (s)},
+  ylabel={EC Error (\si{\micro\siemens}/cm)},
+  table/col sep=comma,
+  table/header=true,
+]
+\addplot[name path=rawlo, draw=none, forget plot] table[x=t_s, y=err_raw_lo_us]{data/compensation_plot_data.csv};
+\addplot[name path=rawhi, draw=none, forget plot] table[x=t_s, y=err_raw_hi_us]{data/compensation_plot_data.csv};
+\addplot[red!70, fill=red!60, fill opacity=0.55, area legend] fill between[of=rawlo and rawhi];
+\addlegendentry{Raw Error}
+\addplot[black, dashed, thin, forget plot] coordinates {(0, 0) (20, 0)};
+\addplot[blue!85!black, thick] table[x=t_s, y=err_comp_us]{data/compensation_plot_data.csv};
+\addlegendentry{Compensated Error}
+\end{axis}
+\end{tikzpicture}

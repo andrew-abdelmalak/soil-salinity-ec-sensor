@@ -1,0 +1,32 @@
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.95\columnwidth,
+  height=0.52\columnwidth,
+  xmin=0, xmax=20,
+  ymin=0, ymax=0.12,
+  ytick={0,0.02,0.04,0.06,0.08,0.10,0.12},
+  scaled y ticks=false,
+  y tick label style={/pgf/number format/fixed, /pgf/number format/precision=2},
+  grid=major,
+  grid style={gray!25},
+  tick label style={font=\scriptsize},
+  label style={font=\scriptsize},
+  title style={font=\scriptsize, yshift=-0.8ex},
+  legend style={font=\tiny, inner sep=1.5pt, row sep=-1pt, draw=gray!50, fill=white, fill opacity=0.9, text opacity=1, cells={anchor=west}},
+  legend pos=north west,
+  title={Current Signal Comparison},
+  xlabel={Time (s)},
+  ylabel={Output Current (mA)},
+  table/col sep=comma,
+  table/header=true,
+]
+\addplot[name path=measlo, draw=none, forget plot] table[x=t_s, y=i_meas_lo_ma]{data/compensation_plot_data.csv};
+\addplot[name path=meashi, draw=none, forget plot] table[x=t_s, y=i_meas_hi_ma]{data/compensation_plot_data.csv};
+\addplot[red!70, fill=red!60, fill opacity=0.55, area legend] fill between[of=measlo and meashi];
+\addlegendentry{Measured (Noisy)}
+\addplot[black, thick] table[x=t_s, y=i_true_ma]{data/compensation_plot_data.csv};
+\addlegendentry{True Current}
+\addplot[blue!85!black, thick] table[x=t_s, y=i_comp_ma]{data/compensation_plot_data.csv};
+\addlegendentry{Compensated}
+\end{axis}
+\end{tikzpicture}

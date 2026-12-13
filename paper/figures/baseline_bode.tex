@@ -1,0 +1,49 @@
+\begin{tikzpicture}
+\begin{groupplot}[
+  group style={group size=1 by 2, vertical sep=1.25cm},
+  width=0.98\columnwidth,
+  height=0.40\columnwidth,
+  xmode=log,
+  xmin=0.1, xmax=1e6,
+  grid=both,
+  grid style={gray!25},
+  tick label style={font=\scriptsize},
+  label style={font=\scriptsize},
+  title style={font=\scriptsize, yshift=-0.8ex},
+  legend style={font=\tiny, draw=gray!50, fill=white, fill opacity=0.9, text opacity=1, cells={anchor=west}},
+  table/col sep=comma,
+  table/header=false,
+]
+\nextgroupplot[
+  title={Bode Plot: Magnitude ($R_{soil} = 10\,\text{k}\si{\ohm}$)},
+  ylabel={Magnitude (dB)},
+  ymin=-105, ymax=-78,
+  legend pos=south east,
+]
+ \addplot[blue!80!black, thick] table[x index=0, y index=2]{data/bode_plot_data.csv};
+ \addlegendentry{Frequency Response}
+ \addplot[only marks, mark=o, red, thick, mark size=2.2pt] coordinates {(1002.31, -80.0000)};
+ \addlegendentry{Operating Freq (1\,kHz)}
+ \addplot[only marks, mark=triangle, green!55!black, thick, mark size=2.5pt] coordinates {(29205.56, -80.0000)};
+ \addlegendentry{Resonant Freq}
+ \addplot[only marks, mark=square, magenta!80!black, thick, mark size=2.0pt] coordinates {(1.6040, -82.9766)};
+ \addlegendentry{Lower $-3$\,dB (1.60\,Hz)}
+ \addplot[black, dashed, thin, forget plot] coordinates {(0.1, -83.0103) (1e6, -83.0103)};
+ \node[font=\tiny, anchor=north west] at (axis cs:2.5, -83.2) {$-3$\,dB};
+\nextgroupplot[
+  title={Bode Plot: Phase},
+  xlabel={Frequency (Hz)},
+  ylabel={Phase (degrees)},
+  ymin=-100, ymax=100,
+  legend pos=north east,
+]
+ \addplot[blue!80!black, thick] table[x index=0, y index=3]{data/bode_plot_data.csv};
+ \addlegendentry{Phase Response}
+ \addplot[only marks, mark=o, red, thick, mark size=2.2pt] coordinates {(1002.31, 0.0909)};
+ \addlegendentry{Operating Freq (1\,kHz)}
+ \addplot[only marks, mark=triangle, green!55!black, thick, mark size=2.5pt] coordinates {(29205.56, 0.0000)};
+ \addlegendentry{Resonant Freq}
+ \addplot[black, dashed, thin, forget plot] coordinates {(0.1, -90) (1e6, -90)};
+ \node[font=\tiny, anchor=south east] at (axis cs:8e5, -90) {$-90^\circ$};
+\end{groupplot}
+\end{tikzpicture}

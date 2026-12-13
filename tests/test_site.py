@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import re
 from html.parser import HTMLParser
 from pathlib import Path
@@ -92,3 +93,26 @@ def test_site_no_em_dash_or_course_labels() -> None:
     assert "\u2014" not in html, "Found em dash (U+2014) in site/index.html"
     matches = COURSE_LABEL_RE.findall(html)
     assert not matches, f"Found course labels in site/index.html: {matches}"
+
+
+def _parse_window_js_data(path: Path, prefix: str) -> dict:
+    assert path.is_file(), f"Missing chart data file: {path}"
+    raw = path.read_text(encoding="utf-8").strip()
+    assert raw.startswith(prefix), f"{path.name} must start with {prefix!r}"
+    payload = raw[len(prefix) :].rstrip(";\n ")
+    data = json.loads(payload)
+    assert isinstance(data, dict) and data, f"{path.name} parsed to empty or non-object JSON"
+    return data
+
+
+def test_site_chart_data_files_exist_and_parse() -> None:
+    core = _parse_window_js_data(SITE_DIR / "assets" / "data.js", "window.EC_DATA=")
+    assert {"comp", "dyn", "static1", "static2"}.issubset(core)
+    assert len(core["comp"]["t"]) == 1001
+
+    plates = _parse_window_js_data(SITE_DIR / "assets" / "plates-data.js", "window.EC_PLATES=")
+    assert {"bode", "lin", "dyn100", "compI"}.issubset(plates)
+    assert len(plates["bode"]["f"]) == 1000
+    assert len(plates["lin"]["r"]) == 100
+    assert len(plates["dyn100"]["t"]) == 1277
+    assert len(plates["compI"]["comp"]) == len(core["comp"]["t"])

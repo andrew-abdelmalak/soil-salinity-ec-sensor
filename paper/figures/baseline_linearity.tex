@@ -1,0 +1,28 @@
+\begin{tikzpicture}
+\begin{groupplot}[
+  group style={group size=2 by 2, horizontal sep=1.05cm, vertical sep=1.55cm},
+  width=0.52\columnwidth,
+  height=0.45\columnwidth,
+  xmode=log,
+  grid=both,
+  grid style={gray!25},
+  tick label style={font=\scriptsize},
+  label style={font=\scriptsize},
+  title style={font=\scriptsize, yshift=-1ex},
+  legend style={font=\tiny, draw=none, fill=none},
+  xlabel={$R_{soil}$ (\si{\ohm})},
+  table/col sep=comma,
+  table/header=false,
+]
+\nextgroupplot[title={Linear fit}, ylabel={$I_{out}$ (mA)}]
+ \addplot[blue, thick] table[x index=0, y expr=\thisrowno{1}*1000]{data/linearity_measurand_data.csv};
+ \addplot[red, dashed, thick] table[x index=0, y expr=\thisrowno{2}*1000]{data/linearity_measurand_data.csv};
+\nextgroupplot[title={Error, 76.8\% FSO}, ylabel={mA}]
+ \addplot[red, thick] table[x index=0, y expr=\thisrowno{3}*1000]{data/linearity_measurand_data.csv};
+\nextgroupplot[title={Quadratic fit}, ylabel={$I_{out}$ (mA)}]
+ \addplot[blue, thick] table[x index=0, y expr=\thisrowno{1}*1000]{data/linearity_measurand_data.csv};
+ \addplot[green!50!black, dashed, thick] table[x index=0, y expr=\thisrowno{4}*1000]{data/linearity_measurand_data.csv};
+\nextgroupplot[title={Error, 73.9\% FSO}, ylabel={mA}]
+ \addplot[green!50!black, thick] table[x index=0, y expr=\thisrowno{5}*1000]{data/linearity_measurand_data.csv};
+\end{groupplot}
+\end{tikzpicture}

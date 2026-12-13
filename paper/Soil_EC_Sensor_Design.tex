@@ -6,6 +6,9 @@
 \usepackage{textcomp}
 \usepackage{booktabs}
 \usepackage{siunitx}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{groupplots,fillbetween}
 \usepackage{multirow}
 \usepackage{url}
 \def\UrlBreaks{\do\/\do-}
@@ -140,14 +143,14 @@ The static calibration curve (Fig.~\ref{fig:ms1_static}) reveals a strong invers
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=\columnwidth]{page4_img2.jpeg}
+\input{figures/baseline_static.tex}
 \caption{Baseline static response: peak output current vs.\ soil resistance on a log-log scale, showing the inverse $I \propto 1/R_{soil}$ relationship.}
 \label{fig:ms1_static}
 \end{figure}
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=\columnwidth]{page5_img1.jpeg}
+\input{figures/baseline_linearity.tex}
 \caption{Linearity analysis: linear and quadratic fits to the static response with non-linearity errors of 76.8\% and 73.9\% FSO, respectively.}
 \label{fig:ms1_linearity}
 \end{figure}
@@ -157,7 +160,7 @@ Fig.~\ref{fig:ms1_bode} presents the Bode plot at $R_{soil} = 10$\,k\si{\ohm}. T
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.85\columnwidth]{page5_img2.jpeg}
+\input{figures/baseline_bode.tex}
 \caption{Baseline Bode plot at $R_{soil} = 10$\,k\si{\ohm}: magnitude and phase vs.\ frequency, showing flat response at 1\,kHz and natural resonance at $\approx$29\,kHz.}
 \label{fig:ms1_bode}
 \end{figure}
@@ -209,7 +212,7 @@ Fig.~\ref{fig:ms2_dynamic} shows the optimized dynamic response at $R_{soil} = 1
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=\columnwidth]{page13_img1.jpeg}
+\input{figures/optimized_dynamic.tex}
 \caption{Optimized dynamic response at $R_{soil} = 15$\,k\si{\ohm}: fast settling ($<$0.2\,ms) and stable 1\,kHz sinusoidal output with peak amplitude $\approx$67\,$\mu$A.}
 \label{fig:ms2_dynamic}
 \end{figure}
@@ -218,7 +221,7 @@ The optimized static calibration (Fig.~\ref{fig:ms2_static}) confirms a wide dyn
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=\columnwidth]{page13_img2.jpeg}
+\input{figures/optimized_static.tex}
 \caption{Optimized static calibration: peak output current vs.\ soil resistance over four decades, showing 10$\times$ improved sensitivity at the fresh-water operating point.}
 \label{fig:ms2_static}
 \end{figure}
@@ -273,7 +276,7 @@ Fig.~\ref{fig:ms3_error} shows the EC estimation error over the 20\,s trajectory
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=\columnwidth]{page19_img1.jpeg}
+\input{figures/compensation_error.tex}
 \caption{EC estimation error: raw error (red) shows random noise fluctuations; compensated error (blue) exhibits large triangular peaks at step transitions due to filter over-smoothing.}
 \label{fig:ms3_error}
 \end{figure}
@@ -282,7 +285,7 @@ Fig.~\ref{fig:ms3_current} illustrates the current-domain signal processing chai
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=\columnwidth]{page19_img2.jpeg}
+\input{figures/compensation_current.tex}
 \caption{Current signal comparison: true (black), measured with noise and drift (red), and compensated (blue). The filter smooths noise but cannot follow rapid EC transitions.}
 \label{fig:ms3_current}
 \end{figure}

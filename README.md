@@ -39,9 +39,17 @@ At the $1\;\text{kHz}$ operating frequency, capacitive reactance $|Z_C| = 1/(2\p
 
 ### Static Sensitivity and Dynamic Trade-offs
 
-| Baseline Linearity Error | Optimized Static Calibration |
-|---|---|
-| ![Baseline linearity error across 5 Ohm to 200 kOhm](matlab/results/figures/linearity_error.jpg) | ![Optimized static calibration across 5 Ohm to 200 kOhm](matlab/results/figures/static_response_v2.png) |
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/figures/linearity-error-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="docs/figures/linearity-error-light.svg">
+  <img alt="Baseline linearity error across 5 Ohm to 200 kOhm" src="docs/figures/linearity-error-light.svg">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/figures/static-response-optimized-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="docs/figures/static-response-optimized-light.svg">
+  <img alt="Optimized static calibration across 5 Ohm to 200 kOhm" src="docs/figures/static-response-optimized-light.svg">
+</picture>
 
 Static current scales as $I_{peak} \approx V_{peak}/R_{soil}$, producing $76.8\%$ FSO non-linearity against resistance ($73.9\%$ quadratic) while remaining linear with respect to soil conductivity ($\sigma = K_{cell}/R_{soil}$).
 
@@ -60,9 +68,17 @@ We evaluate a centered moving-average pipeline over a $20\;\text{s}$ synthetic E
 
 Because `compensation_filter.m` outputs the $5\;\text{s}$ moving average ($I_{comp}$) directly and uses $b_{est} = I_{comp} - I_{filt}$ only as a diagnostic signal, residual error on flat edge plateaus ($1.75 \times 10^{-7}$ and $1.73 \times 10^{-7}\;\text{S/cm}$ RMSE) is dominated by unsubtracted $0.05\;\text{Hz}$ drift, while full-sequence RMSE increases to $27.25\%$ from triangular smearing across abrupt $4\;\text{s}$ steps.
 
-| EC Estimation Error Over Time | Current Domain Signal Chain |
-|---|---|
-| ![EC estimation error over 20 seconds](matlab/results/figures/error_vs_time.png) | ![Current signal comparison over 20 seconds](matlab/results/figures/current_comparison.png) |
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/figures/error-vs-time-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="docs/figures/error-vs-time-light.svg">
+  <img alt="EC estimation error over 20 seconds" src="docs/figures/error-vs-time-light.svg">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/figures/current-comparison-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="docs/figures/current-comparison-light.svg">
+  <img alt="Current signal comparison over 20 seconds" src="docs/figures/current-comparison-light.svg">
+</picture>
 
 ## Commercial Sensor Benchmarking (Paper Table VI)
 
@@ -144,7 +160,7 @@ docker run --rm \
 | [matlab/compat/](matlab/compat/) | Octave 9.2 compatibility shims for MATLAB Control System and table APIs |
 | [matlab/results/](matlab/results/) | Generated CSV datasets and plotted figures |
 | [paper/](paper/) | IEEE conference manuscript LaTeX source (`IEEEtran`) and figure assets |
-| [docs/](docs/) | Compiled paper PDF (`Soil_EC_Sensor_Design.pdf`), architecture SVGs, social preview |
+| [docs/](docs/) | Compiled paper PDF (`Soil_EC_Sensor_Design.pdf`), architecture SVGs, README charts, social preview |
 | [.github/](.github/) | Pinned GitHub Actions workflows, Dependabot config, and community templates |
 
 ## Authors

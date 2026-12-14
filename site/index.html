@@ -335,6 +335,17 @@ footer.housing{margin-top:clamp(64px,9vw,128px);padding:clamp(32px,5vw,56px) var
   html{scroll-behavior:auto}
   *,*::before,*::after{transition:none!important;animation:none!important}
 }
+
+/* Native controls: no browser-default search decoration (site rule 2026-12-14) */
+input[type="search"]{-webkit-appearance:none;appearance:none}
+input[type="search"]::-webkit-search-cancel-button,input[type="search"]::-webkit-search-decoration,input[type="search"]::-webkit-search-results-button,input[type="search"]::-webkit-search-results-decoration{-webkit-appearance:none;appearance:none;display:none}
+
+.data-fallback>summary{list-style:none;display:flex;align-items:center;gap:.6em}
+.data-fallback>summary::-webkit-details-marker{display:none}
+.data-fallback>summary::before{content:"";flex:none;width:.45em;height:.45em;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .15s}
+.data-fallback[open]>summary::before{transform:rotate(45deg)}
+.data-fallback>summary:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.data-fallback>summary::before{transition:none}}
 </style>
 </head>
 <body>

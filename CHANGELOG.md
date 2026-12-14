@@ -6,6 +6,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-14
+
+### Added
+- A project site on GitHub Pages with interactive SVG charts and an "Ask the paper" browser search over the paper.
+
+### Changed
+- The README results are light and dark SVG charts, and the paper's result plots are pgfplots figures.
+- The `soil-sensor` report, the parameter names, the MATLAB scripts and the archived summaries label the stages by content ("baseline", "optimized", "compensation") instead of milestone codes. No computed value changed, but anything that parses the old labels (for example `Natural frequency (MS1):`) must read the new ones.
+- Development dependency: ruff 0.17.5.
+
 ## [1.1.0] - 2026-11-14
 
 ### Added
@@ -27,6 +37,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Added
 - Initial public release of the three-stage MATLAB/Simulink design study, generated figures and CSV datasets, and IEEE conference paper source (`paper/Soil_EC_Sensor_Design.tex`).
 
-[Unreleased]: https://github.com/andrew-abdelmalak/soil-salinity-ec-sensor/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/andrew-abdelmalak/soil-salinity-ec-sensor/compare/v1.1.1...HEAD
+[1.1.1]: https://github.com/andrew-abdelmalak/soil-salinity-ec-sensor/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/andrew-abdelmalak/soil-salinity-ec-sensor/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/andrew-abdelmalak/soil-salinity-ec-sensor/releases/tag/v1.0.0

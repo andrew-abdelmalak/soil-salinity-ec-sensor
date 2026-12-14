@@ -1,6 +1,6 @@
 [project]
 name = "soil-salinity-ec-sensor"
-version = "1.1.0"
+version = "1.1.1"
 description = "Analytical RLC modeling, geometric optimization, and digital compensation for a soil electrical conductivity (EC) sensor"
 readme = "README.md"
 license = { text = "MIT" }

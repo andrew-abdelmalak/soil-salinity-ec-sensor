@@ -51,7 +51,7 @@ At the $1\;\text{kHz}$ operating frequency, capacitive reactance $|Z_C| = 1/(2\p
   <img alt="Optimized static calibration across 5 Ohm to 200 kOhm" src="docs/figures/static-response-optimized-light.svg">
 </picture>
 
-Static current scales as $I_{peak} \approx V_{peak}/R_{soil}$, producing $76.8\%$ FSO non-linearity against resistance ($73.9\%$ quadratic) while remaining linear with respect to soil conductivity ($\sigma = K_{cell}/R_{soil}$).
+Across the baseline sweep, the maximum error against resistance is 76.8% of full-scale output for a linear fit and 73.9% for a quadratic fit. Where soil resistance dominates the impedance, $I_{peak} \approx V_{peak}/R_{soil}$ and current is approximately proportional to conductivity ($\sigma = K_{cell}/R_{soil}$). At 5 Ω, the baseline model gives 60.01 mA at 1 V and 1 kHz, well below the 200 mA reciprocal estimate.
 
 ## Noise and Drift Compensation
 

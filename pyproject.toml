@@ -22,7 +22,7 @@ charts = [
     "matplotlib>=3.10,<4",
 ]
 search = [
-    "huggingface-hub>=1.33.0,<2",
+    "huggingface-hub>=1.33.0,<3",
     "onnxruntime>=1.32.0,<2",
     "tokenizers>=0.23.3,<1",
 ]
